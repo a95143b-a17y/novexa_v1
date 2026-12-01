@@ -56,7 +56,7 @@ export default function BillingPlans({signedIn,paymentsConfigured,currentPlan,cu
         <h2>Avancé</h2>
         <p className="billing-plan-price">7 € <small>/ mois</small></p>
         <p>Pour approfondir les révisions et gagner en organisation.</p>
-        <ul><li>Tout le socle Avancé</li><li>Outils pédagogiques avancés prévus</li><li>Suivi de progression étendu prévu</li><li>Assistant IA enrichi prévu</li></ul>
+        <ul><li>Accès au socle pédagogique NOVEXA</li><li>Outils pédagogiques avancés prévus</li><li>Suivi de progression étendu prévu</li><li>Assistant IA enrichi prévu</li></ul>
         {active&&currentPlan==="level_2"
           ?<button className="billing-plan-button" onClick={portal} disabled={!hasCustomer||Boolean(busy)}>{busy==="portal"?"Ouverture…":"Gérer mon abonnement"}</button>
           :<button className="billing-plan-button" onClick={()=>checkout("level_2")} disabled={!signedIn||!paymentsConfigured||Boolean(busy)||active}>{busy==="level_2"?"Préparation…":!signedIn?"Connectez-vous pour choisir":!paymentsConfigured?"Paiement test non configuré":"Choisir Avancé"}</button>}
