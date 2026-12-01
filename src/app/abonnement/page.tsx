@@ -14,8 +14,8 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
   const paymentsConfigured = Boolean(
     process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_") &&
     process.env.STRIPE_WEBHOOK_SECRET &&
-    process.env.STRIPE_PRICE_LEVEL_2 &&
-    process.env.STRIPE_PRICE_LEVEL_3
+    process.env.STRIPE_PRICE_LEVEL_2?.startsWith("price_") &&
+    process.env.STRIPE_PRICE_LEVEL_3?.startsWith("price_")
   );
 
   let currentPlan: string | null = null;
