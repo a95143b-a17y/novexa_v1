@@ -56,10 +56,10 @@ export default function BillingPlans({signedIn,paymentsConfigured,currentPlan,cu
         <h2>Avancé</h2>
         <p className="billing-plan-price">7 € <small>/ mois</small></p>
         <p>Pour approfondir les révisions et gagner en organisation.</p>
-        <ul><li>Tout le niveau Découverte</li><li>Outils pédagogiques avancés prévus</li><li>Suivi de progression étendu prévu</li><li>Assistant IA enrichi prévu</li></ul>
+        <ul><li>Tout le socle Avancé</li><li>Outils pédagogiques avancés prévus</li><li>Suivi de progression étendu prévu</li><li>Assistant IA enrichi prévu</li></ul>
         {active&&currentPlan==="level_2"
           ?<button className="billing-plan-button" onClick={portal} disabled={!hasCustomer||Boolean(busy)}>{busy==="portal"?"Ouverture…":"Gérer mon abonnement"}</button>
-          :<button className="billing-plan-button" onClick={()=>checkout("level_2")} disabled={!signedIn||!paymentsConfigured||Boolean(busy)||active}>{busy==="level_2"?"Préparation…":!signedIn?"Connectez-vous pour choisir":!paymentsConfigured?"Paiement test non configuré":"Choisir Plus"}</button>}
+          :<button className="billing-plan-button" onClick={()=>checkout("level_2")} disabled={!signedIn||!paymentsConfigured||Boolean(busy)||active}>{busy==="level_2"?"Préparation…":!signedIn?"Connectez-vous pour choisir":!paymentsConfigured?"Paiement test non configuré":"Choisir Avancé"}</button>}
       </article>
       <article className="billing-plan-card">
         <span className="billing-plan-kicker">EXPERT · 10 € / MOIS</span>
@@ -69,7 +69,7 @@ export default function BillingPlans({signedIn,paymentsConfigured,currentPlan,cu
         <ul><li>Tout le niveau Avancé</li><li>Assistants spécialisés prévus</li><li>Vidéos pédagogiques prévues</li><li>Examens blancs et simulations prévus</li></ul>
         {active&&currentPlan==="level_3"
           ?<button className="billing-plan-button" onClick={portal} disabled={!hasCustomer||Boolean(busy)}>{busy==="portal"?"Ouverture…":"Gérer mon abonnement"}</button>
-          :<button className="billing-plan-button" onClick={()=>checkout("level_3")} disabled={!signedIn||!paymentsConfigured||Boolean(busy)||active}>{busy==="level_3"?"Préparation…":!signedIn?"Connectez-vous pour choisir":!paymentsConfigured?"Paiement test non configuré":"Choisir Premium"}</button>}
+          :<button className="billing-plan-button" onClick={()=>checkout("level_3")} disabled={!signedIn||!paymentsConfigured||Boolean(busy)||active}>{busy==="level_3"?"Préparation…":!signedIn?"Connectez-vous pour choisir":!paymentsConfigured?"Paiement test non configuré":"Choisir Expert"}</button>}
       </article>
     </div>
 
@@ -86,7 +86,7 @@ export default function BillingPlans({signedIn,paymentsConfigured,currentPlan,cu
       <p className={styles.note}>Transparence : « Prévu » ou « À venir » désigne une fonctionnalité qui n’est pas encore disponible. Le tableau présente la répartition cible des formules, pas une promesse de disponibilité immédiate.</p>
     </section>
 
-    {active&&<p className="billing-current-status">Abonnement associé à votre compte : {currentPlan==="level_3"?"Niveau 3":"Niveau 2"} · état Stripe : {currentStatus}.</p>}
+    {active&&<p className="billing-current-status">Abonnement associé à votre compte : {currentPlan==="level_3"?"Expert":"Avancé"} · état Stripe : {currentStatus}.</p>}
     {!paymentsConfigured&&<p className="billing-config-note">Les prix sont définis pour le modèle NOVEXA, mais le paiement en ligne reste désactivé : les identifiants de prix Stripe en mode test ne sont pas configurés. Aucun prélèvement réel n’est possible depuis cette version.</p>}
     {!signedIn&&<p className="billing-config-note">Un compte NOVEXA est nécessaire pour souscrire à une formule payante.</p>}
     {error&&<p className="auth-error" role="alert">{error}</p>}
