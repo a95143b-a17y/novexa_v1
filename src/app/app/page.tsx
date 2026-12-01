@@ -98,6 +98,12 @@ export default async function LearnerHomePage() {
         <p className="auth-eyebrow">TABLEAU DE BORD PERSONNEL</p>
         <h1>Bienvenue, {session.user.name || "sur NOVEXA"}.</h1>
         <p className="learning-lead">Un espace clair pour retrouver tes cours, avancer leçon après leçon et suivre tes apprentissages.</p>
+        <section className="learning-action-grid" aria-label="Accès rapides">
+          <Link href="/app/fichiers" className="learning-action-card"><span>01 · RESSOURCES</span><strong>Mes documents</strong><small>Importer et retrouver mes cours et fiches →</small></Link>
+          <Link href="/app/evaluations" className="learning-action-card"><span>02 · ENTRAÎNEMENT</span><strong>Mes évaluations</strong><small>Accéder aux quiz et corrections →</small></Link>
+          <Link href="/app/parametres/apparence" className="learning-action-card"><span>03 · PERSONNALISATION</span><strong>Mon apparence</strong><small>Modifier le thème et l’interface →</small></Link>
+          <Link href="/abonnement" className="learning-action-card"><span>04 · ABONNEMENT</span><strong>Ma formule</strong><small>Consulter Avancé, Expert et AI MIX →</small></Link>
+        </section>
 
         {session.user.role === "learner" && <div className="learning-shortcut-row"><Link href="/app/evaluations" className="learning-open-course">Mes évaluations et quiz →</Link></div>}
         <div className="learning-overview-grid">

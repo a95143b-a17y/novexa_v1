@@ -177,7 +177,7 @@ export default function OnboardingGuide() {
             <h1>Ton espace.<br/><em>À ton image.</em></h1>
             <p className={styles.lead}>Tes choix visuels sont enregistrés sur cet appareil. Crée ton compte pour retrouver ton profil et passer aux 110 réglages de personnalisation.</p>
             <div className={styles.finalActions}><Link href="/inscription?next=%2Fpersonnalisation" className={styles.primary}>Créer mon compte <span>↗</span></Link><Link href="/connexion?next=%2Fpersonnalisation" className={styles.secondary}>J’ai déjà un compte</Link></div>
-            <Link href="/abonnement" className={styles.pricingLink}>Consulter les trois formules et leurs différences →</Link>
+            <Link href="/abonnement" className={styles.pricingLink}>Consulter les formules et leurs différences →</Link>
           </div>}
 
           {status && <p className={styles.status} role="status">{status}</p>}

@@ -8,13 +8,14 @@ import BillingPlans from "@/components/billing-plans";
 export const metadata: Metadata = { title: "Abonnements" };
 export const dynamic = "force-dynamic";
 
-export default async function AbonnementPage() {
+export default async function AbonnementPage({ searchParams }: { searchParams: Promise<{ required?: string; setup?: string }> }) {
+  const params = await searchParams;
   const session = await getSessionFromHeaders(await headers());
   const paymentsConfigured = Boolean(
     process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_") &&
     process.env.STRIPE_WEBHOOK_SECRET &&
-    process.env.STRIPE_PRICE_LEVEL_2 &&
-    process.env.STRIPE_PRICE_LEVEL_3
+    process.env.STRIPE_PRICE_LEVEL_2?.startsWith("price_") &&
+    process.env.STRIPE_PRICE_LEVEL_3?.startsWith("price_")
   );
 
   let currentPlan: string | null = null;
@@ -53,7 +54,9 @@ export default async function AbonnementPage() {
       <section className="billing-content">
         <p className="auth-eyebrow">FORMULES NOVEXA</p>
         <h1>Choisissez votre<br /><em>niveau d’apprentissage.</em></h1>
-        <p className="billing-lead">Commencez gratuitement, puis activez les outils avancés lorsque vous en avez besoin. Les fonctionnalités sont accordées par NOVEXA après confirmation serveur du paiement.</p>
+        <p className="billing-lead">Deux formules payantes, avec des fonctionnalités et des quotas adaptés à vos besoins. Les fonctionnalités sont accordées par NOVEXA après confirmation serveur du paiement.</p>
+        {params.required === "1" && <div className="billing-config-note"><strong>Activation de votre espace NOVEXA</strong><p>Choisissez la formule Avancé ou Expert pour accéder à votre tableau de bord et à vos outils. Aucune formule gratuite n’est proposée.</p></div>}
+        {params.setup === "1" && <div className="billing-config-note"><strong>Configuration technique nécessaire</strong><p>La connexion à la base de données ou au service d’abonnement doit être finalisée avant l’activation de l’espace.</p></div>}
         <BillingPlans
           signedIn={Boolean(session)}
           paymentsConfigured={paymentsConfigured}
