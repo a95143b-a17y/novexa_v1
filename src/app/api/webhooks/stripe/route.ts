@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { getStripeClient } from "@/lib/stripe";
+import { getStripeClient, getStripePriceId } from "@/lib/stripe";
 import { getDatabasePool, isDatabaseConfigured } from "@/lib/database";
 
 export const runtime="nodejs";
@@ -19,6 +19,7 @@ export async function POST(request:NextRequest){
   }catch{
     return NextResponse.json({error:"Signature Stripe invalide."},{status:400});
   }
+  if(event.livemode)return NextResponse.json({error:"Les événements de paiement réels sont désactivés sur cet environnement de test."},{status:400});
   if(!isDatabaseConfigured())return NextResponse.json({error:"Base de données non configurée."},{status:503});
 
   const supported=new Set(["customer.subscription.created","customer.subscription.updated","customer.subscription.deleted"]);
@@ -46,6 +47,18 @@ export async function POST(request:NextRequest){
     const userId=subscription.metadata?.userId;
     const planCode=subscription.metadata?.planCode;
     if(!userId||(planCode!=="level_2"&&planCode!=="level_3")){
+      await client.query("UPDATE billing_events SET status='ignored' WHERE id=$1",[recorded.rows[0].id]);
+      await client.query("COMMIT");
+      return NextResponse.json({received:true,ignored:true});
+    }
+
+    const expectedPriceId=getStripePriceId(planCode);
+    const hasExpectedPrice=Boolean(expectedPriceId&&subscription.items.data.some(item=>item.price.id===expectedPriceId));
+    const owner=await client.query(
+      "SELECT id FROM profiles WHERE id=$1 AND stripe_customer_id=$2 LIMIT 1",
+      [userId,typeof subscription.customer==="string"?subscription.customer:subscription.customer.id]
+    );
+    if(!hasExpectedPrice||owner.rowCount!==1){
       await client.query("UPDATE billing_events SET status='ignored' WHERE id=$1",[recorded.rows[0].id]);
       await client.query("COMMIT");
       return NextResponse.json({received:true,ignored:true});
