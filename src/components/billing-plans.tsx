@@ -73,12 +73,14 @@ export default function BillingPlans({signedIn,paymentsConfigured,currentPlan,cu
       </article>
     </div>
 
+    <p className="billing-config-note">Option AI MIX : +1 € / mois, facultative et résiliable séparément. Elle sera activée après la mise en service sécurisée des assistants et de la facturation.</p>
+
     <section className={styles.comparison}>
       <div className={styles.heading}><p>COMPARATIF DES FORMULES</p><h2>Les différences, <em>ligne par ligne.</em></h2><span>Deux formules : Avancé à 7 € / mois et Expert à 10 € / mois.</span></div>
       <div className={styles.tableWrap}>
         <table className={styles.table}>
           <thead><tr><th>Fonctionnalités</th><th>Avancé<br/><small>7 € / mois</small></th><th>Expert<br/><small>10 € / mois</small></th></tr></thead>
-          <tbody>{comparisonRows.map(row=><tr key={row[0]}><th scope="row">{row[0]}</th><td>{row[1]}</td><td>{row[2]}</td><td>{row[3]}</td></tr>)}</tbody>
+          <tbody>{comparisonRows.map(row=><tr key={row[0]}><th scope="row">{row[0]}</th><td>{row[1]}</td><td>{row[2]}</td></tr>)}</tbody>
         </table>
       </div>
       <p className={styles.note}>Transparence : « Prévu » ou « À venir » désigne une fonctionnalité qui n’est pas encore disponible. Le tableau présente la répartition cible des formules, pas une promesse de disponibilité immédiate.</p>
