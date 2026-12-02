@@ -40,6 +40,9 @@ export default function AuthForm({ mode, nextPath, authAvailable, emailAvailable
   const [socialBusy, setSocialBusy] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [resetMode, setResetMode] = useState(false);
+  const [resetBusy, setResetBusy] = useState(false);
+  const [verificationBusy, setVerificationBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -82,6 +85,49 @@ export default function AuthForm({ mode, nextPath, authAvailable, emailAvailable
       setError(cause instanceof Error ? cause.message : "Une erreur est survenue.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function requestPasswordReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!authAvailable || !email.trim()) return;
+    setError("");
+    setMessage("");
+    setResetBusy(true);
+    try {
+      const response = await fetch("/api/auth/request-password-reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), redirectTo: "/connexion" })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || data.error?.message || data.error || "La demande de réinitialisation a échoué.");
+      setMessage("Si un compte correspond à cette adresse, un e-mail de réinitialisation vient d'être envoyé.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Impossible d'envoyer la demande.");
+    } finally {
+      setResetBusy(false);
+    }
+  }
+
+  async function resendVerification() {
+    if (!authAvailable || !email.trim()) return;
+    setError("");
+    setMessage("");
+    setVerificationBusy(true);
+    try {
+      const response = await fetch("/api/auth/send-verification-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), callbackURL: destination })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || data.error?.message || data.error || "Impossible de renvoyer l'e-mail.");
+      setMessage("Si cette adresse possède un compte en attente de vérification, un nouvel e-mail vient d'être envoyé.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Impossible de renvoyer l'e-mail.");
+    } finally {
+      setVerificationBusy(false);
     }
   }
 
@@ -146,6 +192,22 @@ export default function AuthForm({ mode, nextPath, authAvailable, emailAvailable
             {configuredProviders.length < 3 && <p className="auth-muted auth-provider-note">Les trois fournisseurs sont prévus. Chaque bouton sera activé dès que ses identifiants officiels OAuth seront enregistrés dans l’environnement Vercel.</p>}
 
             <div className="auth-divider"><span />OU AVEC VOTRE E-MAIL<span /></div>
+            {resetMode ? (
+              <form className="auth-form onboarding-form" onSubmit={requestPasswordReset}>
+                <p className="auth-muted">Indiquez l'adresse associée à votre compte. Si elle existe, NOVEXA vous enverra un lien sécurisé.</p>
+                <label htmlFor="auth-reset-email">Adresse e-mail</label>
+                <input id="auth-reset-email" name="email" type="email" autoComplete="email" required maxLength={254}
+                  placeholder="vous@exemple.fr" value={email} onChange={event => setEmail(event.target.value)} disabled={!authAvailable} />
+                {error && <p className="auth-error" role="alert">{error}</p>}
+                {message && <p className="auth-success" role="status">{message}</p>}
+                <button className="auth-submit" type="submit" disabled={resetBusy || !authAvailable}>
+                  {resetBusy ? "Envoi en cours…" : "Recevoir un lien de réinitialisation"} <span>↗</span>
+                </button>
+                <button className="auth-switch" type="button" onClick={() => { setResetMode(false); setError(""); setMessage(""); }}>
+                  ← Retour à la connexion
+                </button>
+              </form>
+            ) : (
             <form className="auth-form onboarding-form" onSubmit={submit}>
               {isSignUp && <>
                 <label htmlFor="auth-name">Nom et prénom</label>
@@ -177,7 +239,14 @@ export default function AuthForm({ mode, nextPath, authAvailable, emailAvailable
               <button className="auth-submit" type="submit" disabled={busy || emailFlowDisabled}>
                 {busy ? "Veuillez patienter…" : isSignUp ? "Créer mon compte" : "Se connecter"} <span>↗</span>
               </button>
+              {!isSignUp && !adminEntry && <button className="auth-switch" type="button" onClick={() => { setResetMode(true); setError(""); setMessage(""); }}>
+                Mot de passe oublié ?
+              </button>}
+              {isSignUp && message && <button className="auth-switch" type="button" onClick={resendVerification} disabled={verificationBusy || !email.trim()}>
+                {verificationBusy ? "Envoi en cours…" : "Renvoyer l’e-mail de vérification"}
+              </button>}
             </form>
+            )}
 
             <p className="auth-switch">
               {isSignUp ? "Déjà inscrit ?" : "Pas encore de compte ?"}{" "}
