@@ -90,7 +90,7 @@ export default function AuthForm({ mode, nextPath, authAvailable, emailAvailable
 
   async function requestPasswordReset(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!authAvailable || !email.trim()) return;
+    if (!authAvailable || !emailAvailable || !email.trim()) return;
     setError("");
     setMessage("");
     setResetBusy(true);
@@ -195,12 +195,13 @@ export default function AuthForm({ mode, nextPath, authAvailable, emailAvailable
             {resetMode ? (
               <form className="auth-form onboarding-form" onSubmit={requestPasswordReset}>
                 <p className="auth-muted">Indiquez l'adresse associée à votre compte. Si elle existe, NOVEXA vous enverra un lien sécurisé.</p>
+                {!emailAvailable && <p className="auth-config-notice" role="status">Le service e-mail doit être configuré avant de pouvoir envoyer un lien de réinitialisation.</p>}
                 <label htmlFor="auth-reset-email">Adresse e-mail</label>
                 <input id="auth-reset-email" name="email" type="email" autoComplete="email" required maxLength={254}
                   placeholder="vous@exemple.fr" value={email} onChange={event => setEmail(event.target.value)} disabled={!authAvailable} />
                 {error && <p className="auth-error" role="alert">{error}</p>}
                 {message && <p className="auth-success" role="status">{message}</p>}
-                <button className="auth-submit" type="submit" disabled={resetBusy || !authAvailable}>
+                <button className="auth-submit" type="submit" disabled={resetBusy || !authAvailable || !emailAvailable}>
                   {resetBusy ? "Envoi en cours…" : "Recevoir un lien de réinitialisation"} <span>↗</span>
                 </button>
                 <button className="auth-switch" type="button" onClick={() => { setResetMode(false); setError(""); setMessage(""); }}>
