@@ -53,7 +53,7 @@ export default async function AbonnementPage() {
       <section className="billing-content">
         <p className="auth-eyebrow">FORMULES NOVEXA</p>
         <h1>Choisissez votre<br /><em>niveau d’apprentissage.</em></h1>
-        <p className="billing-lead">Commencez gratuitement, puis activez les outils avancés lorsque vous en avez besoin. Les fonctionnalités sont accordées par NOVEXA après confirmation serveur du paiement.</p>
+        <p className="billing-lead">Choisissez la formule adaptée à vos objectifs et à vos besoins pédagogiques. Les fonctionnalités sont accordées par NOVEXA après confirmation serveur du paiement.</p>
         <BillingPlans
           signedIn={Boolean(session)}
           paymentsConfigured={paymentsConfigured}
