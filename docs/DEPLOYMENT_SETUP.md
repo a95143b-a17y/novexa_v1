@@ -1,77 +1,94 @@
 # Déploiement et configuration — NOVEXA V1
 
-Ce guide décrit les dépendances avant l'activation des fonctions dynamiques. Les valeurs réelles doivent être enregistrées dans les variables d'environnement Vercel ou dans un gestionnaire de secrets local. Ne jamais committer un fichier `.env` contenant des secrets ni les envoyer dans une conversation.
+Dernière vérification : 5 décembre 2026. Les valeurs sensibles ne doivent jamais être copiées dans le dépôt, les journaux ou une conversation.
 
-## 1. Services et variables réellement lues par le code
+## 1. Environnements constatés
 
-| Service | Variables | Utilisation | État |
-|---|---|---|---|
-| PostgreSQL | `DATABASE_URL` | Comptes, profils, cours, progression, documents et abonnements | Bloquant |
-| Better Auth | `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` | Sessions, inscription, connexion et vérification | Bloquant |
-| URL publique | `NEXT_PUBLIC_APP_URL` | Liens de retour et origine de l'application | Requis |
-| E-mail Resend | `RESEND_API_KEY`, `EMAIL_FROM` | Vérification d'adresse et réinitialisation de mot de passe | Bloquant pour l'inscription vérifiée |
-| Google OAuth | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Connexion Google | Facultatif |
-| Microsoft OAuth | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_TENANT_ID` | Connexion Microsoft | Facultatif |
-| Apple OAuth | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET` | Connexion Apple | Facultatif |
-| Vercel Blob privé | `BLOB_READ_WRITE_TOKEN` | Import, téléchargement et suppression des documents privés | Bloquant pour les fichiers |
-| Stripe TEST | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_LEVEL_2`, `STRIPE_PRICE_LEVEL_3` | Abonnements de test uniquement | Non configuré |
-| OpenAI | `OPENAI_API_KEY`, `OPENAI_MODEL` | Chat administrateur et recherche Web ATLAS | Facultatif pour le socle |
-| GitHub App | `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_INSTALLATION_ID`, `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_BASE_BRANCH` | Création de branches et de PR de proposition ATLAS | Non configuré |
-| Vercel Cron | `CRON_SECRET` | Authentification de la veille planifiée | À configurer avant activation |
-| HeyGen | `HEYGEN_API_KEY` | Génération de vidéos | Intégration non livrée |
+### Vercel
 
-Les variables OAuth sont facultatives si les boutons correspondants ne sont pas utilisés. Le domaine d'expédition `EMAIL_FROM` doit être autorisé et vérifié chez le fournisseur e-mail.
+- Projet : `novexa-v1` (Next.js).
+- La dernière version auditée est un déploiement Preview réussi de la branche `feat/france-curriculum-catalog`.
+- Le projet indique `live: false` et le dernier déploiement audité n'a pas de cible Production.
+- La protection SSO est activée pour les déploiements concernés.
+- Des variables Preview sont enregistrées pour `DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `NEXT_PUBLIC_APP_URL`, `STRIPE_PRICE_LEVEL_2`, `STRIPE_PRICE_LEVEL_3` et `STRIPE_WEBHOOK_SECRET`. Les valeurs sensibles sont masquées et n'ont pas été lues.
 
-Le secret Better Auth doit comporter au moins 32 caractères aléatoires à haute entropie. `BETTER_AUTH_URL` doit correspondre exactement à l'origine du déploiement ciblé. Pour Preview, employer l'URL de prévisualisation de la branche ; pour Production, configurer une origine séparée. Utiliser une base PostgreSQL Preview distincte de la base Production.
+Ne pas considérer un déploiement Preview comme une mise en production.
 
-## 2. Ordre d'initialisation PostgreSQL
+### Neon
 
-Créer une base dédiée à NOVEXA avec un utilisateur applicatif limité. Utiliser une connexion PostgreSQL adaptée aux fonctions serverless et placée dans une région proche du déploiement.
+Le projet `NOVEXA` possède deux branches inspectées :
 
-Appliquer les étapes dans cet ordre :
+- `novexa-preview-auth` : schéma applicatif complet présent, 34 tables.
+- `production` : quatre tables Better Auth uniquement (`user`, `session`, `account`, `verification`).
 
-1. Appliquer `database/migrations/0001_initial.sql`.
-2. Après configuration de `DATABASE_URL` et de `BETTER_AUTH_SECRET`, exécuter `npm run auth:migrate` pour créer les tables Better Auth. Vérifier que les tables `user`, `session`, `account` et `verification` existent.
-3. Appliquer `database/migrations/0002_auth_profile_links.sql` (cette migration étend la table `user` créée par Better Auth).
-4. Appliquer successivement `0003_seed_france_curriculum_sources.sql`, `0004_lesson_progress.sql`, `0005_seed_france_subject_sources.sql`, `0006_global_curriculum_catalog.sql`, `0007_profile_appearance.sql`, `0008_profile_account_type.sql` et `0009_profile_preferences_documents_billing.sql`.
+La base Preview contient notamment profils, cours, progression, évaluations, documents, abonnements, événements de facturation et structure du catalogue. La Production ne contient pas encore ce schéma métier. Ne pas pointer l'application Production vers la base Preview et ne pas appliquer les migrations Production sans sauvegarde et validation.
 
-Les migrations applicatives ne sont pas exécutées automatiquement au démarrage. Conserver un journal des migrations appliquées, sauvegarder la base avant toute évolution du schéma et ne jamais exécuter une migration sur Production avant validation sur une base de test. Les migrations 0007 à 0009 sont nécessaires pour la persistance de l'apparence, du type de compte, des préférences d'onboarding, des documents et des métadonnées de facturation.
+## 2. Variables d'environnement
 
-## 3. Configuration Vercel
+| Service | Variables | État observé |
+|---|---|---|
+| URL publique | `NEXT_PUBLIC_APP_URL` | Présente en Preview |
+| PostgreSQL | `DATABASE_URL` | Présente en Preview ; valeur masquée |
+| Better Auth | `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` | Présentes en Preview ; secret masqué |
+| Stripe TEST | `STRIPE_PRICE_LEVEL_2`, `STRIPE_PRICE_LEVEL_3`, `STRIPE_WEBHOOK_SECRET` | Présentes en Preview |
+| Stripe TEST | `STRIPE_SECRET_KEY` | Non observée dans l'inventaire Preview consulté ; à confirmer/configurer |
+| E-mail | `RESEND_API_KEY`, `EMAIL_FROM` | Non observées dans l'inventaire Preview consulté |
+| Stockage privé | `BLOB_READ_WRITE_TOKEN` | Non observée dans l'inventaire Preview consulté |
+| IA | `OPENAI_API_KEY`, `OPENAI_MODEL` | Non observées dans l'inventaire Preview consulté |
+| GitHub App ATLAS | `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_INSTALLATION_ID` | Non observées dans l'inventaire Preview consulté |
+| Veille planifiée | `CRON_SECRET` | Non observée dans l'inventaire Preview consulté |
+| Vidéos | `HEYGEN_API_KEY` | Non observée dans l'inventaire Preview consulté |
+| Option IA | `STRIPE_PRICE_AI_ADDON` | À créer après validation fiscale et configuration du produit |
 
-Pour commencer, configurer seulement l'environnement Preview de la branche `feat/france-curriculum-catalog` :
+Les valeurs secrètes sont à saisir directement dans Vercel. Ne jamais utiliser un préfixe `NEXT_PUBLIC_` pour une clé privée.
 
-- `NEXT_PUBLIC_APP_URL` et `BETTER_AUTH_URL` : origine exacte de l'URL Preview.
-- `DATABASE_URL` : base de test distincte.
-- `BETTER_AUTH_SECRET` : secret aléatoire d'au moins 32 caractères.
-- `RESEND_API_KEY` et `EMAIL_FROM` : seulement après vérification du domaine expéditeur.
+## 3. PostgreSQL et migrations
 
-Ajouter les autres variables au moment d'activer la fonction correspondante. Ne pas copier une clé Preview vers Production et ne pas placer une clé privée dans une variable `NEXT_PUBLIC_*`.
+La branche `novexa-preview-auth` contient déjà les tables applicatives attendues par la version de développement. Les comptages consultés sont : 1 juridiction (France), 1 système éducatif, 9 niveaux ISCED, 6 autorités, 9 sources et zéro programme/version/nœud/matière importé. Les droits de réutilisation des sources restent inconnus.
 
-Les valeurs secrètes doivent être ajoutées directement dans le tableau de bord Vercel ou par un flux sécurisé. Ne pas les transmettre dans le chat, les commits, les journaux de build ou le code source.
+La branche `production` ne contient que les quatre tables Better Auth. Elle n'est donc pas prête à recevoir le trafic de l'application complète.
 
-## 4. Vérifications après configuration
+Avant toute migration Production :
 
-- [ ] Déploiement Preview accessible aux testeurs autorisés.
-- [ ] Migrations 0001 à 0009 appliquées dans l'ordre et journalisées.
-- [ ] Tables Better Auth présentes et compatibles avec le schéma applicatif.
-- [ ] Inscription avec vérification e-mail effective.
-- [ ] Connexion, déconnexion et réinitialisation de mot de passe testées.
-- [ ] Rôle apprenant attribué par défaut ; aucun formulaire public ne peut attribuer un rôle enseignant ou administrateur.
-- [ ] Création d'un cours brouillon, ajout de leçons et publication contrôlée testés.
-- [ ] Un apprenant ne consulte que les cours publiés et ne modifie que sa propre progression.
-- [ ] Préférences et état d'onboarding enregistrés puis relus depuis la base.
-- [ ] Import d'un document, téléchargement autorisé et suppression testés sur un Blob Store privé.
-- [ ] Tests d'accès refusé pour les rôles non autorisés et les identifiants invalides.
-- [ ] Sauvegarde et restauration PostgreSQL testées.
-- [ ] Revue de confidentialité, de sécurité et d'accessibilité réalisée avant ouverture publique.
+1. Vérifier la branche et l'environnement ciblés.
+2. Effectuer une sauvegarde et confirmer la possibilité de restauration.
+3. Tester toutes les migrations dans une branche/base temporaire ou Preview.
+4. Vérifier les relations, index, contraintes et parcours applicatifs.
+5. Obtenir une validation explicite avant application sur Production.
+6. Consigner le commit, les migrations appliquées et le résultat des tests.
 
-## 5. Garde-fous de lancement
+Ne jamais exécuter une migration destructive de manière autonome.
 
-Le code Stripe est limité au mode TEST : il refuse les clés `sk_live_`. Les prix des niveaux 2 et 3 ne sont pas définis dans le dépôt et les paiements ne doivent pas être présentés comme actifs tant qu'un compte de test, des Price IDs et le webhook n'ont pas été configurés et vérifiés. Aucun paiement réel ne doit être activé sans validation juridique et financière par un adulte ou une entité légalement autorisée.
+## 4. Stripe
 
-Ne pas activer la facturation, les intégrations scolaires, la génération vidéo ou la veille automatisée tant que les fournisseurs, coûts, conditions d'utilisation, secrets et procédures de contrôle n'ont pas été validés.
+Le compte Stripe accessible pendant l'audit est en mode TEST uniquement.
 
-Le catalogue international doit conserver le pays, la juridiction, le système éducatif, le niveau ISCED de comparaison, le domaine ISCED-F, la provenance, la version, les dates d'application et les droits de réutilisation de chaque ressource. La migration 0006 crée le modèle de données ; elle ne peuple pas encore les programmes nationaux. Une source découverte par ATLAS ne devient pas automatiquement un programme validé : la publication requiert une vérification humaine.
+- Deux produits récurrents mensuels sont présents : 7 € TTC et 10 € TTC.
+- Les deux prix sont en EUR et leur comportement fiscal est inclusif.
+- Un endpoint webhook Preview actif écoute `customer.subscription.created`, `customer.subscription.updated` et `customer.subscription.deleted`.
+- Le code vérifie la signature, déduplique les événements et synchronise les abonnements de base.
+- L'option IA à 1 € n'a pas encore de produit/prix ni de parcours Checkout.
+- La clé secrète Stripe TEST dans Vercel Preview reste à confirmer.
+- Aucun paiement LIVE n'a été activé.
 
-Pour les comptes de mineurs, limiter les données collectées, documenter les finalités et durées de conservation, prévoir les mécanismes d'exercice des droits et faire valider le dispositif de protection des données avant lancement.
+Le code doit rester limité à Stripe TEST. Ne jamais remplacer la clé de test par une clé LIVE pour ce projet. Toute facturation réelle nécessite une entité légalement habilitée et une validation par un adulte responsable.
+
+Avant de créer le produit de l'option IA, confirmer le régime de collecte de TVA et la configuration fiscale applicable. Ne pas deviner le code fiscal du produit.
+
+## 5. E-mail, documents et IA
+
+- E-mail : configurer Resend, vérifier le domaine expéditeur, puis tester confirmation d'adresse et récupération de mot de passe.
+- Documents : connecter un Blob Store privé, puis vérifier les autorisations d'import, téléchargement et suppression pour chaque utilisateur.
+- IA : configurer un fournisseur, des limites de dépenses, des quotas, des journaux sans données sensibles et des tests de qualité.
+- ATLAS : utiliser une GitHub App avec permissions minimales et garder la validation humaine avant toute proposition ou publication.
+- Vidéos : HeyGen n'est pas encore intégré ; ne pas afficher cette fonction comme opérationnelle.
+
+## 6. Replit et synchronisation GitHub
+
+Le projet Replit « Novexa Data Navigator » est trouvé, mais l'agent Replit a retourné un état « paused » sans compte rendu après la demande de mise à jour. La liaison de ce projet au dépôt GitHub `a95143b-a17y/novexa_v1` n'est pas confirmée. Avant de modifier le code depuis plusieurs environnements, confirmer le dépôt, la branche et le sens de synchronisation pour éviter les divergences.
+
+## 7. Protection et mise en production
+
+Aucune ouverture publique ne doit précéder les tests d'authentification, des rôles, de confidentialité, des fichiers privés, des paiements de test, des sauvegardes/restaurations, de sécurité et d'accessibilité.
+
+Pour les comptes de mineurs, limiter les données collectées, définir les finalités et durées de conservation, protéger les relations parent-apprenant et prévoir les mécanismes d'exercice des droits. Les paiements LIVE et les obligations commerciales/fiscales doivent être pris en charge par une personne adulte et une entité légalement autorisée.

@@ -1,74 +1,94 @@
 # Feuille de route NOVEXA
 
-Les étapes ci-dessous décrivent le travail restant et l'ordre recommandé. Une case cochée indique que du code ou un écran existe ; elle ne signifie pas que le service externe est connecté ni que le flux complet a été validé.
+Mise à jour : 5 décembre 2026. Une case cochée signifie que du code ou une structure existe ; elle ne prouve pas que le parcours complet est opérationnel.
 
-## Phase 0 — Socle
-- [x] Initialiser Next.js et TypeScript.
-- [x] Définir les premiers rôles et contrôles d'accès serveur.
-- [x] Définir les profils des six agents administrateur.
-- [x] Créer la console administrateur et le premier pipeline de propositions ATLAS.
-- [x] Ajouter les pages publiques, l'inscription, la connexion et les abonnements.
-- [x] Définir les niveaux tarifaires 1 gratuit, 2 payant et 3 payant dans l'interface.
-- [x] Mettre en place une CI et un aperçu Vercel de la branche de développement.
+## Phase 0 — Socle et synchronisation
+
+- [x] Application Next.js / TypeScript initialisée.
+- [x] Dépôt GitHub et branche de développement.
+- [x] Pull Request n°1 ouverte en brouillon ; contrôles CI et aperçu Vercel réussis sur le commit audité.
+- [ ] Confirmer que le projet Replit « Novexa Data Navigator » est relié au dépôt GitHub et à la bonne branche.
+- [ ] Établir une seule source de vérité entre Replit, GitHub et Vercel.
 
 ## Phase 1 — Identité, données et fichiers
-- [x] Intégrer Better Auth dans le code.
-- [x] Définir les migrations PostgreSQL applicatives 0001 à 0009.
-- [x] Ajouter les écrans de personnalisation et d'onboarding.
-- [x] Ajouter les routes de persistance des préférences et de l'apparence.
-- [x] Ajouter les routes d'importation, téléchargement et suppression de documents privés.
-- [ ] Provisionner une base PostgreSQL de test et appliquer les migrations dans l'ordre documenté.
-- [ ] Configurer Better Auth et vérifier le parcours de bout en bout.
-- [ ] Configurer un expéditeur e-mail vérifié et tester confirmation et réinitialisation.
-- [ ] Connecter un Blob Store privé et tester les droits d'accès aux documents.
-- [ ] Tester les autorisations, les relations parent-apprenant et les règles de comptes de mineurs.
+
+- [x] Better Auth intégré dans le code.
+- [x] Schéma applicatif présent sur la branche Neon Preview.
+- [x] Tables de profils, préférences, documents et facturation présentes sur Preview.
+- [ ] Tester inscription, connexion, déconnexion, vérification d'adresse, récupération de mot de passe et sessions de bout en bout.
+- [ ] Configurer un expéditeur e-mail vérifié et valider les courriels.
+- [ ] Configurer un Blob Store privé et tester les autorisations de fichiers.
+- [ ] Tester les rôles, les relations parent-apprenant et les contrôles d'accès.
+- [ ] Préparer et tester séparément les migrations Production après sauvegarde ; la branche Production ne contient actuellement que les quatre tables Better Auth.
 
 ## Phase 2 — Cœur pédagogique
-- [x] Créer le tableau de bord apprenant et la lecture de cours publiés.
-- [x] Ajouter le suivi de progression par leçon.
-- [x] Ajouter un premier quiz à choix unique et sa correction côté serveur.
-- [x] Créer un premier espace de gestion de cours et d'évaluations pour enseignants.
-- [ ] Ajouter les formats de questions multiples, texte libre et barèmes partiels.
-- [ ] Construire deux formats d'examens blancs, avec chronométrage, notation et rapports.
-- [ ] Construire un planning hybride, automatique et modifiable par l'apprenant.
-- [ ] Tester toutes les écritures et lectures pédagogiques sur PostgreSQL.
 
-## Phase 3 — Catalogue national et international
-- [x] Définir le modèle des pays, juridictions, systèmes, niveaux ISCED, domaines ISCED-F, matières et parcours.
-- [x] Ajouter la page d'entrée du catalogue et le premier registre de sources institutionnelles françaises.
-- [ ] Décomposer et valider les programmes français par niveau, matière, voie, spécialité et année d'application.
-- [ ] Référencer les autorités officielles de chaque pays et juridiction.
-- [ ] Collecter puis vérifier les matières, filières et programmes par système éducatif.
-- [ ] Publier les indicateurs de couverture et la date de dernière vérification par pays.
-- [ ] Étendre progressivement le corpus mondial sans annoncer une couverture exhaustive avant preuve.
+- [x] Tableau de bord apprenant initial.
+- [x] Consultation de cours publiés et progression par leçon.
+- [x] Premier quiz à choix unique avec correction côté serveur.
+- [x] Espace enseignant initial pour cours et évaluations.
+- [ ] Questions à formats multiples, réponses libres et barèmes partiels.
+- [ ] Examens blancs chronométrés, notation et rapports.
+- [ ] Planning adaptatif, modifiable et synchronisé.
+- [ ] Espaces parent, enseignant et établissement complets.
+- [ ] Tests fonctionnels et permissions sur toutes les opérations de données.
 
-## Phase 4 — IA, assistants et vidéos
-- [x] Ajouter une première console d'agents consultatifs et une base ATLAS de découverte.
-- [ ] Configurer le fournisseur IA, les modèles, les quotas, les plafonds de coûts et les journaux.
-- [ ] Rendre l'assistant d'accueil configurable par nom, langue et style.
-- [ ] Développer les professeurs IA par matière avec contenus validés et contrôle pédagogique.
-- [ ] Configurer une GitHub App et tester le cycle de proposition ATLAS sans fusion automatique.
-- [ ] Construire le flux HeyGen : script validé, génération, stockage privé, sous-titres et lecture.
-- [ ] Évaluer la qualité des réponses et la protection des données envoyées aux fournisseurs.
+## Phase 3 — Catalogue éducatif national et mondial
+
+- [x] Modèle des juridictions, systèmes éducatifs, niveaux ISCED, domaines ISCED-F, matières et parcours.
+- [x] Neuf niveaux ISCED et registre initial de sources françaises.
+- [ ] Importer et vérifier les programmes français par niveau, voie, matière, spécialité et année d'application.
+- [ ] Vérifier les droits de réutilisation et la provenance de chaque source.
+- [ ] Étendre le catalogue aux juridictions et systèmes éducatifs mondiaux.
+- [ ] Afficher la couverture réelle, la dernière vérification et les éléments manquants par pays.
+- [ ] Ne fusionner des matières que lorsque leur identité est démontrée à 100 %.
+- [ ] Garder les pays incomplets ouverts et clairement signalés.
+
+État de départ constaté sur Preview : une juridiction (France), un système éducatif, neuf niveaux, six autorités et neuf sources ; aucun programme, version, nœud ou matière importé.
+
+## Phase 4 — IA, robots et vidéos
+
+- [x] Première console d'agents consultatifs et infrastructure ATLAS.
+- [ ] Configurer le fournisseur IA, les modèles, quotas, limites de dépenses et journaux.
+- [ ] Finaliser NOVA comme assistant central expressif.
+- [ ] Construire un robot professeur par matière.
+- [ ] Garantir une égalité stricte de qualité, d'importance, de capacités et de visibilité entre tous les robots enseignants ; seules de petites différences individuelles sont autorisées.
+- [ ] Construire le robot collector et le robot récupérateur/partageur.
+- [ ] Ajouter les contenus pédagogiques vérifiés, l'évaluation de qualité et les protections contre les réponses inventées.
+- [ ] Configurer ATLAS avec validation humaine obligatoire avant toute PR ou publication.
+- [ ] Livrer le flux vidéo HeyGen avec stockage privé, sous-titres et contrôles de coût.
 
 ## Phase 5 — Intégrations et collaboration
-- [ ] Étudier les API officielles ou autorisations disponibles pour Pronote et les ENT.
-- [ ] Ajouter uniquement des connecteurs autorisés et documentés.
-- [ ] Terminer les espaces parent et établissement.
-- [ ] Ajouter les classes, groupes et retours enseignants.
+
+- [ ] Étudier les API officielles et les autorisations disponibles pour Pronote et les ENT.
+- [ ] Ne jamais demander ni réutiliser les mots de passe d'autres services scolaires.
+- [ ] Ajouter les connecteurs documentés et autorisés.
+- [ ] Terminer les espaces établissements, classes et groupes.
 
 ## Phase 6 — Abonnements et lancement
-- [x] Présenter les niveaux 1 gratuit, 2 payant et 3 payant dans l'interface.
-- [x] Ajouter une intégration Stripe en mode TEST dans le code.
-- [ ] Définir les prix des niveaux 2 et 3.
-- [ ] Configurer Stripe TEST et vérifier checkout, webhooks, abonnements et portail.
-- [ ] Faire valider toute activation de paiements réels par une personne adulte et l'entité légalement autorisée.
-- [ ] Réaliser les revues sécurité, confidentialité, accessibilité et protection des mineurs.
-- [ ] Tester sauvegarde/restauration, charge, incidents et suppression/export des données.
+
+- [x] Supprimer la formule gratuite du parcours tarifaire.
+- [x] Conserver deux formules payantes : 7 € TTC/mois et 10 € TTC/mois.
+- [x] Créer les deux produits/prix correspondants dans Stripe TEST.
+- [x] Créer un webhook Preview Stripe TEST pour les événements de cycle de vie des abonnements.
+- [ ] Configurer et vérifier la clé secrète Stripe TEST dans Vercel Preview.
+- [ ] Effectuer des tests de bout en bout Checkout, webhooks, renouvellement, annulation et portail client.
+- [ ] Créer le produit/prix de l'option IA à 1 € TTC/mois après validation de la configuration fiscale.
+- [ ] Ajouter la sélection de l'option IA au Checkout et son état dans la base de données.
+- [ ] Vérifier les factures, la TVA et les obligations applicables avec une entité adulte légalement habilitée.
+- [ ] Réaliser les audits de sécurité, confidentialité, accessibilité et protection des mineurs.
+- [ ] Tester sauvegarde/restauration, charge, incidents et export/suppression des données.
 - [ ] Préparer un lancement restreint avant toute ouverture générale.
 
-## État des dépendances
+## Ordre de travail recommandé
 
-La prévisualisation Vercel est disponible, mais la branche Preview n'a pas encore de variables d'environnement configurées. Les migrations ne sont pas appliquées à une base distante. Les tâches qui dépendent de PostgreSQL, e-mail, Blob, Stripe, OpenAI, GitHub App ou HeyGen restent donc à connecter et à valider selon `docs/DEPLOYMENT_SETUP.md`.
+1. Confirmer la synchronisation Replit ↔ GitHub et figer la branche de référence.
+2. Terminer l'authentification et les tests sur la base Preview.
+3. Configurer e-mail et stockage privé.
+4. Finaliser l'intégration Stripe TEST et l'option IA à 1 €.
+5. Compléter le pilote France et la collecte officielle des programmes.
+6. Construire les robots enseignants à égalité et les robots spécialisés NOVA/collector/partageur.
+7. Faire passer les tests fonctionnels, sécurité et accessibilité.
+8. Ne préparer la Production qu'après sauvegarde, migration validée et validation légale par une personne adulte ou une entité autorisée.
 
-Aucune ouverture publique ne doit avoir lieu avant la validation des autorisations, de la protection des données des mineurs, des sauvegardes, des procédures d'incident et des tests de sécurité.
+Aucune ouverture publique ni facturation réelle ne doit être déclenchée tant que ces contrôles ne sont pas terminés.

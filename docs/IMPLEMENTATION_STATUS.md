@@ -1,55 +1,109 @@
-# État d'implémentation NOVEXA V1
+# État réel d'implémentation NOVEXA
 
-Dernière révision : 15 novembre 2026. Ce document distingue les écrans et composants présents dans le dépôt des fonctions réellement activées sur une base et des fournisseurs externes.
+Dernière vérification des services : 5 décembre 2026. Ce document distingue le code présent, les services connectés et les parcours effectivement validés. Un déploiement réussi ne prouve pas qu'une fonction métier fonctionne de bout en bout.
 
-## Présent dans le dépôt
+## 1. Code et dépôt
 
-- Socle Next.js 16, React 19 et TypeScript.
-- Pages publiques d'accueil, d'inscription, de connexion, d'abonnements et de catalogue pédagogique.
-- Interface responsive et personnalisation de l'apparence.
-- Assistant de personnalisation avec plus de 50 réglages répartis en catégories.
-- Better Auth : configuration e-mail/mot de passe, vérification e-mail, sessions et rôle initial apprenant.
-- Schéma PostgreSQL et migrations applicatives 0001 à 0009.
-- Début d'espace apprenant, consultation des cours publiés, suivi par leçon et premier quiz à choix unique.
-- Espace enseignant initial pour créer des cours et évaluations avec publication contrôlée.
-- Registre initial de sources institutionnelles françaises et modèle de catalogue international.
-- Console administrateur et six profils d'agents consultatifs.
-- Pipeline ATLAS de découverte et de proposition de mise à jour, avec validation humaine avant publication.
-- Routes de gestion des préférences, de l'apparence et des documents privés.
-- Intégration Stripe en mode TEST dans le code, avec validation de signature webhook.
-- CI GitHub et déploiements Preview Vercel.
+- Application Next.js 16, React 19 et TypeScript.
+- Pages publiques : accueil, inscription, connexion, abonnements et catalogue pédagogique.
+- Interface responsive et personnalisation de l'apparence avec plus de 50 réglages.
+- Better Auth auto-hébergé dans l'application, avec tables `user`, `session`, `account` et `verification`.
+- Espaces apprenant et enseignant initiaux, cours, progression par leçon et premier quiz à choix unique.
+- Console d'administration et première infrastructure d'agents consultatifs/ATLAS.
+- Modèle de données du catalogue international, sources institutionnelles françaises et niveaux ISCED.
+- Routes Stripe de Checkout, portail client et webhook en mode TEST uniquement.
+- Routes de gestion des préférences et de documents privés.
 
-## Vérifié sur l'aperçu actuel
+Dépôt : `a95143b-a17y/novexa_v1`.
+Branche de travail : `feat/france-curriculum-catalog`.
+PR n°1 : ouverte en brouillon, non fusionnée dans `main`.
+Commit audité : `198c323c72881d82b26f35f92c1caf62ef50642f`.
+Les contrôles GitHub Actions et le contrôle Vercel du commit audité sont terminés avec succès.
 
-Le commit `2494949e83076d7a202e1af46fb3b3f93647fd6f` est déployé sur l'aperçu Vercel de la branche `feat/france-curriculum-catalog`. Les pages publiques principales répondent correctement. L'accès aux pages privées redirige vers la connexion lorsque l'utilisateur n'est pas authentifié.
+## 2. Replit
 
-Cette vérification HTTP des pages publiques ne prouve pas que les comptes, les écritures en base, les e-mails, les fichiers, les paiements ou les assistants IA fonctionnent de bout en bout.
+Le projet Replit « Novexa Data Navigator » est présent dans le compte. Une demande de reprise et d'amélioration a été envoyée à son agent, mais son état de retour est « paused » avec une réponse vide. Aucune synchronisation de ce projet avec le dépôt GitHub ci-dessus n'a pu être confirmée et aucun nouveau commit Replit n'a été vérifié. Ne pas considérer Replit comme la source de vérité tant que le lien GitHub et la branche synchronisée ne sont pas confirmés.
 
-## Bloqué par la configuration externe
+## 3. Vercel
 
-- PostgreSQL : aucune variable `DATABASE_URL` n'est configurée sur Preview ; les migrations 0001 à 0009 ne sont pas appliquées à une base distante.
-- Better Auth : `BETTER_AUTH_SECRET` et `BETTER_AUTH_URL` doivent être renseignées sur l'environnement ciblé.
-- E-mail : Resend et un expéditeur vérifié sont nécessaires pour la vérification d'adresse et la réinitialisation.
-- Documents : le code attend un Blob Store Vercel privé et `BLOB_READ_WRITE_TOKEN`.
-- Stripe : les clés et Price IDs de test ainsi que le webhook ne sont pas configurés ; les paiements réels sont refusés par le code.
-- Assistants IA : `OPENAI_API_KEY` est nécessaire ; l'API OpenAI est facturée séparément d'un abonnement ChatGPT.
-- ATLAS/GitHub : une GitHub App et ses permissions minimales sont nécessaires pour créer des propositions sous forme de Pull Requests.
-- Veille planifiée : nécessite `CRON_SECRET`, OpenAI et GitHub App.
-- HeyGen : une variable de clé seule ne constitue pas une intégration vidéo ; le flux de génération n'est pas livré.
+- Projet Next.js `novexa-v1` trouvé.
+- Le dernier déploiement audité est `READY` et provient de la branche `feat/france-curriculum-catalog`.
+- Il s'agit d'un déploiement Preview : `target` est nul et le projet indique `live: false`.
+- La protection SSO est activée pour les déploiements concernés.
+- Des variables Preview sont présentes pour l'origine de l'application, Better Auth, PostgreSQL et les deux Price IDs Stripe. Les valeurs sensibles n'ont pas été lues.
+- Aucune mise en production ni activation de domaine public n'a été effectuée pendant cet audit.
 
-## Pas encore livré ou pas encore validé
+URL de l'aperçu audité : https://novexa-v1-j6mr5i393-a95143b-3867.vercel.app
 
-- Catalogue exhaustif des programmes français et extension mondiale réelle à tous les pays, juridictions, matières et spécialités.
-- Importation, extraction, versionnage et validation humaine d'un corpus pédagogique complet.
-- Planning intelligent et modifiable, synchronisé avec les cours et les disponibilités.
-- Synchronisation Pronote/ENT via des API officielles ou des autorisations documentées.
-- Assistant d'accueil entièrement configurable par nom et style, et professeurs IA opérationnels par matière.
-- Génération de vidéos pédagogiques HeyGen.
-- Deux formats complets d'examens blancs, avec chronométrage, notation et rapports.
-- Parcours complets parent, enseignant et établissement.
-- Abonnements réellement facturés, tarifs définitifs des niveaux 2 et 3, factures et portail de gestion opérationnels.
-- Procédures complètes de confidentialité, export/suppression, conservation, audit indépendant, tests de charge et de sécurité.
+## 4. Neon / PostgreSQL
 
-## Garde-fous
+Projet Neon : `NOVEXA`.
 
-Les agents ne doivent pas prétendre consulter des données auxquelles ils ne sont pas connectés. Les propositions ATLAS ne sont pas publiées automatiquement. Les intégrations scolaires ne doivent pas contourner les contrôles de connexion ni demander les mots de passe d'autres services. La protection des données des mineurs, les autorisations et la validation par un responsable légal ou une entité habilitée doivent précéder toute ouverture publique.
+Deux branches ont été inspectées :
+
+- `novexa-preview-auth` : 34 tables applicatives et d'authentification.
+- `production` : seulement les quatre tables Better Auth `user`, `session`, `account` et `verification`. Le schéma métier complet n'y est pas présent.
+
+Comptages en lecture seule sur `novexa-preview-auth` :
+
+| Donnée | Nombre |
+|---|---:|
+| Juridictions | 1 |
+| Systèmes éducatifs | 1 |
+| Niveaux ISCED | 9 |
+| Autorités | 6 |
+| Sources institutionnelles | 9 |
+| Programmes (curricula) | 0 |
+| Versions de programmes | 0 |
+| Nœuds pédagogiques | 0 |
+| Matières importées | 0 |
+| Abonnements | 0 |
+| Événements de facturation | 0 |
+
+La seule juridiction recensée est la France. Les neuf sources sont des références institutionnelles ; leurs droits de réutilisation sont encore indiqués comme inconnus. Leur référencement ne signifie pas que les programmes ont été importés ou validés. Le catalogue mondial n'est donc pas constitué.
+
+Les tables applicatives sont présentes sur la branche Preview, mais la branche Production n'a pas reçu le schéma métier. Aucune migration Production n'a été exécutée.
+
+## 5. Stripe
+
+Le compte Stripe disponible dans cette connexion est en mode TEST (`livemode=false`).
+
+Éléments vérifiés :
+
+- Produit et prix récurrent mensuel de 7 € TTC : présents en mode test.
+- Produit et prix récurrent mensuel de 10 € TTC : présents en mode test.
+- Les deux prix sont en EUR, mensuels et avec comportement fiscal inclusif.
+- Un webhook Preview est actif et écoute `customer.subscription.created`, `customer.subscription.updated` et `customer.subscription.deleted`.
+- Le code vérifie la signature du webhook, enregistre les événements de manière idempotente et synchronise les abonnements associés à un utilisateur.
+
+Limites :
+
+- Aucun prix de 1 € pour l'option IA n'existe encore.
+- Le code de Checkout n'accepte actuellement que les deux formules de base `level_2` et `level_3`.
+- Les parcours Checkout, renouvellement, annulation et portail client n'ont pas été validés de bout en bout par un paiement de test dans cette vérification.
+- La variable Preview `STRIPE_SECRET_KEY` n'apparaissait pas dans l'inventaire consulté ; sa configuration côté Vercel reste à confirmer.
+- Aucun compte ou paiement en mode LIVE n'a été activé.
+
+Aucun paiement réel ne doit être activé avant qu'une personne adulte et une entité légalement autorisée puissent prendre en charge l'activité, la fiscalité et les obligations associées.
+
+## 6. Fonctions encore incomplètes
+
+- Option IA à 1 €/mois : produit/prix Stripe, sélection au Checkout, stockage de l'option et droits d'accès à développer.
+- Robots enseignants : système complet par matière à construire. Tous doivent conserver la même importance, la même qualité et les mêmes capacités, avec seulement des variations individuelles mineures.
+- Robot NOVA expressif, robot collector et robot récupérateur/partageur : fonctionnalités et comportements complets à livrer.
+- Catalogue français détaillé puis couverture mondiale : collecte, versionnage, droits de réutilisation et validation humaine encore nécessaires.
+- E-mail transactionnel : Resend et expéditeur vérifié non présents dans l'inventaire Preview consulté.
+- Stockage privé : Blob Store et `BLOB_READ_WRITE_TOKEN` à configurer et tester.
+- IA : `OPENAI_API_KEY`, plafonds de coûts, quotas et évaluations à configurer.
+- ATLAS/GitHub : GitHub App et permissions à configurer avant toute automatisation de PR.
+- Vidéos HeyGen : intégration non livrée.
+- Parcours parent, établissement, examens blancs, planning avancé et intégrations ENT/Pronote : incomplets ou non validés.
+
+## 7. Garde-fous
+
+- Ne jamais afficher ni journaliser des secrets.
+- Ne pas fusionner automatiquement les propositions ATLAS.
+- Ne pas exécuter de migration destructive ou de migration Production sans sauvegarde, test Preview et validation explicite.
+- Ne pas activer les paiements LIVE ni présenter des fonctions non livrées comme disponibles.
+- Protéger les données des mineurs, les documents privés et les rôles d'administration.
+- Ne pas inventer de programmes nationaux : une donnée incomplète doit rester marquée comme telle.
