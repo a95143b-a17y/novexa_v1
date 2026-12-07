@@ -20,7 +20,7 @@ const comparisonRows = [
   ["Organisation du planning","Outils avancés prévus","Mode adaptatif prévu"],
   ["Assistant IA","Usage étendu prévu","Usage renforcé prévu"],
   ["Assistants spécialisés par matière","—","Prévu"],
-  ["Vidéos pédagogiques personnalisées","—","Prévu"],
+  ["Vidéos pédagogiques personnalisées","Prévu","Prévu"],
   ["Examens blancs","Entraînement prévu","Simulations prévues"],
   ["Catalogue international complet","À venir","À venir"]
 ];
@@ -71,6 +71,8 @@ export default function BillingPlans({signedIn,paymentsConfigured,currentPlan,cu
           :<button className="billing-plan-button" onClick={()=>checkout("level_3")} disabled={!signedIn||!paymentsConfigured||Boolean(busy)||active}>{busy==="level_3"?"Préparation…":!signedIn?"Connectez-vous pour choisir":!paymentsConfigured?"Paiement test non configuré":"Choisir Expert"}</button>}
       </article>
     </div>
+
+    <p className="billing-config-note">Option AI MIX : +1 € / mois, facultative et résiliable séparément. Elle sera activée après la mise en service sécurisée des assistants et de la facturation.</p>
 
     <section className={styles.comparison}>
       <div className={styles.heading}><p>COMPARATIF DES FORMULES</p><h2>Les différences, <em>ligne par ligne.</em></h2><span>Deux formules mensuelles : Avancé à 7 € et Expert à 10 €.</span></div>
