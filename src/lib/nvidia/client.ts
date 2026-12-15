@@ -8,7 +8,7 @@
 
 import "server-only";
 
-import { getNvidiaRuntimeConfig } from "@/lib/nvidia/config";
+import { getNvidiaRuntimeConfig } from "./config";
 
 export interface NvidiaChatMessage {
   role: "system" | "user" | "assistant";
@@ -122,8 +122,6 @@ export async function createNvidiaChatCompletion(
   }
 
   if (!response.ok) {
-    // Do not forward upstream response bodies: they may contain provider
-    // diagnostics or sensitive information.
     throw new NvidiaProviderError(
       "Le service NVIDIA a refusé ou échoué la requête (HTTP " + response.status + ").",
       "UPSTREAM_ERROR"
