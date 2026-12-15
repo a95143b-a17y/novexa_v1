@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "src/lib/nvidia/**"
+      - "src/app/api/admin/providers/nvidia/**"
       - "tests/nvidia/**"
       - "vitest.config.ts"
       - "package.json"
@@ -13,6 +14,7 @@ on:
       - "feat/nvidia-foundation"
       - "feat/nvidia-nim-hardening"
       - "test/nvidia-nim-automated"
+      - "feat/nvidia-admin-status-endpoint"
 
 permissions:
   contents: read
