@@ -15,6 +15,8 @@ on:
       - "feat/nvidia-nim-hardening"
       - "test/nvidia-nim-automated"
       - "feat/nvidia-admin-status-endpoint"
+      - "feat/nvidia-bounded-provider-response"
+      - "feat/nvidia-embeddings-adapter"
 
 permissions:
   contents: read
