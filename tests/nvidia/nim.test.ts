@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getNvidiaPublicStatus, getNvidiaRuntimeConfig } from "../src/lib/nvidia/config";
-import { createNvidiaChatCompletion, NvidiaProviderError } from "../src/lib/nvidia/client";
+import { getNvidiaPublicStatus, getNvidiaRuntimeConfig } from "../../src/lib/nvidia/config";
+import { createNvidiaChatCompletion, NvidiaProviderError } from "../../src/lib/nvidia/client";
 
 const validMessage = [{ role: "user" as const, content: "Bonjour" }];
 
