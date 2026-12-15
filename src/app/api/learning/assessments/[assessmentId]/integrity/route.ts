@@ -94,6 +94,14 @@ export async function POST(
        )`,
       [sessionId, eventType, JSON.stringify(details)]
     );
+    if (eventType === "pagehide") {
+      await pool.query(
+        `UPDATE assessment_integrity_sessions
+         SET status = 'interrupted', ended_at = NOW()
+         WHERE id = $1 AND learner_id = $2 AND status = 'active'`,
+        [sessionId, session.user.id]
+      );
+    }
     return NextResponse.json({ recorded: true });
   }
 
