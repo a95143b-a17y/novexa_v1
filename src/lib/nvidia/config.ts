@@ -5,6 +5,8 @@
  * explicitly enabled and the required server secrets are configured.
  */
 
+import "server-only";
+
 export type NvidiaCapability =
   | "chat-inference"
   | "vision"
@@ -17,6 +19,41 @@ export type NvidiaCapability =
   | "omniverse"
   | "doca";
 
+const DEFAULT_NVIDIA_HOSTS = ["integrate.api.nvidia.com"];
+
+function isAllowedBaseUrl(rawBaseUrl: string): boolean {
+  try {
+    const parsed = new URL(rawBaseUrl);
+    const hostname = parsed.hostname.toLowerCase();
+    const isLocalDevelopment =
+      process.env.NODE_ENV !== "production" &&
+      parsed.protocol === "http:" &&
+      ["localhost", "127.0.0.1"].includes(hostname);
+
+    if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+      return false;
+    }
+
+    if (isLocalDevelopment) {
+      return true;
+    }
+
+    if (parsed.protocol !== "https:") {
+      return false;
+    }
+
+    const configuredHosts = (process.env.NVIDIA_NIM_ALLOWED_HOSTS || "")
+      .split(",")
+      .map((host) => host.trim().toLowerCase())
+      .filter(Boolean);
+    const allowedHosts = new Set([...DEFAULT_NVIDIA_HOSTS, ...configuredHosts]);
+
+    return allowedHosts.has(hostname);
+  } catch {
+    return false;
+  }
+}
+
 export function isNvidiaEnabled(): boolean {
   return process.env.NVIDIA_ENABLED === "true";
 }
@@ -28,18 +65,9 @@ export function getNvidiaRuntimeConfig() {
     .trim()
     .replace(/\/+$/, "");
 
-  let validBaseUrl = false;
-  try {
-    const parsed = new URL(baseUrl);
-    validBaseUrl = parsed.protocol === "https:" ||
-      (parsed.protocol === "http:" && ["localhost", "127.0.0.1"].includes(parsed.hostname));
-  } catch {
-    validBaseUrl = false;
-  }
-
   return {
     enabled: isNvidiaEnabled(),
-    configured: Boolean(apiKey && model && validBaseUrl),
+    configured: Boolean(apiKey && model && isAllowedBaseUrl(baseUrl)),
     apiKey,
     model,
     baseUrl,

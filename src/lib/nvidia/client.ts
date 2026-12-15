@@ -6,6 +6,8 @@
  * server-side credentials/model configuration are supplied.
  */
 
+import "server-only";
+
 import { getNvidiaRuntimeConfig } from "@/lib/nvidia/config";
 
 export interface NvidiaChatMessage {
@@ -34,6 +36,8 @@ export class NvidiaProviderError extends Error {
       | "NOT_CONFIGURED"
       | "INVALID_INPUT"
       | "UPSTREAM_ERROR"
+      | "NETWORK_ERROR"
+      | "TIMEOUT"
       | "INVALID_RESPONSE"
   ) {
     super(message);
@@ -58,6 +62,8 @@ export async function createNvidiaChatCompletion(
   }
 
   if (
+    !options ||
+    typeof options !== "object" ||
     !Array.isArray(options.messages) ||
     options.messages.length === 0 ||
     options.messages.length > 40 ||
@@ -66,7 +72,8 @@ export async function createNvidiaChatCompletion(
       !["system", "user", "assistant"].includes(message.role) ||
       typeof message.content !== "string" ||
       message.content.length > 20000
-    )
+    ) ||
+    options.messages.reduce((total, message) => total + message.content.length, 0) > 80000
   ) {
     throw new NvidiaProviderError("Le contenu transmis au fournisseur est invalide.", "INVALID_INPUT");
   }
@@ -85,22 +92,34 @@ export async function createNvidiaChatCompletion(
     throw new NvidiaProviderError("Les paramètres de génération sont invalides.", "INVALID_INPUT");
   }
 
-  const response = await fetch(config.baseUrl + "/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + config.apiKey,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: config.model,
-      messages: options.messages,
-      temperature,
-      max_tokens: maxTokens,
-      stream: false,
-    }),
-    signal: AbortSignal.timeout(30000),
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(config.baseUrl + "/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + config.apiKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: config.model,
+        messages: options.messages,
+        temperature,
+        max_tokens: maxTokens,
+        stream: false,
+      }),
+      signal: AbortSignal.timeout(30000),
+      cache: "no-store",
+      redirect: "error",
+    });
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === "TimeoutError";
+    throw new NvidiaProviderError(
+      timedOut
+        ? "Le service NVIDIA a dépassé le délai autorisé."
+        : "Le service NVIDIA est temporairement inaccessible.",
+      timedOut ? "TIMEOUT" : "NETWORK_ERROR"
+    );
+  }
 
   if (!response.ok) {
     // Do not forward upstream response bodies: they may contain provider
@@ -111,15 +130,29 @@ export async function createNvidiaChatCompletion(
     );
   }
 
-  const data = await response.json() as NvidiaChatCompletionResponse;
-  const content = data.choices?.[0]?.message?.content;
+  let data: NvidiaChatCompletionResponse;
+  try {
+    data = await response.json() as NvidiaChatCompletionResponse;
+  } catch {
+    throw new NvidiaProviderError(
+      "Le service NVIDIA a renvoyé une réponse illisible.",
+      "INVALID_RESPONSE"
+    );
+  }
 
-  if (typeof content !== "string" || !content.trim()) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new NvidiaProviderError("La réponse NVIDIA est invalide.", "INVALID_RESPONSE");
+  }
+
+  const content = data.choices?.[0]?.message?.content;
+  if (typeof content !== "string" || !content.trim() || content.length > 100000) {
     throw new NvidiaProviderError("La réponse NVIDIA ne contient aucun texte exploitable.", "INVALID_RESPONSE");
   }
 
   return {
     content,
-    model: typeof data.model === "string" ? data.model : config.model,
+    model: typeof data.model === "string" && data.model.length <= 256
+      ? data.model
+      : config.model,
   };
 }
