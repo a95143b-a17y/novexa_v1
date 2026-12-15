@@ -61,15 +61,19 @@ export function isNvidiaEnabled(): boolean {
 export function getNvidiaRuntimeConfig() {
   const apiKey = process.env.NVIDIA_API_KEY?.trim();
   const model = process.env.NVIDIA_NIM_MODEL?.trim();
+  const embeddingModel = process.env.NVIDIA_NIM_EMBEDDING_MODEL?.trim();
   const baseUrl = (process.env.NVIDIA_NIM_BASE_URL || "https://integrate.api.nvidia.com/v1")
     .trim()
     .replace(/\/+$/, "");
+  const destinationAllowed = isAllowedBaseUrl(baseUrl);
 
   return {
     enabled: isNvidiaEnabled(),
-    configured: Boolean(apiKey && model && isAllowedBaseUrl(baseUrl)),
+    credentialsConfigured: Boolean(apiKey && destinationAllowed),
+    configured: Boolean(apiKey && model && destinationAllowed),
     apiKey,
     model,
+    embeddingModel,
     baseUrl,
     capabilities: ["chat-inference"] as NvidiaCapability[],
   };
