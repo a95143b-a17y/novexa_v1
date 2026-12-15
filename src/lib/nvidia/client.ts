@@ -28,6 +28,8 @@ interface NvidiaChatCompletionResponse {
   model?: string;
 }
 
+const MAX_PROVIDER_RESPONSE_BYTES = 1_048_576;
+
 export class NvidiaProviderError extends Error {
   constructor(
     message: string,
@@ -43,6 +45,51 @@ export class NvidiaProviderError extends Error {
     super(message);
     this.name = "NvidiaProviderError";
   }
+}
+
+/**
+ * Read provider output with a hard byte limit. Content-Length is only an
+ * early rejection hint; the stream is still counted because that header
+ * may be absent or incorrect.
+ */
+async function readBoundedProviderJson(response: Response): Promise<unknown> {
+  const declaredLength = response.headers.get("content-length");
+  if (declaredLength && /^\d+$/.test(declaredLength) &&
+      Number(declaredLength) > MAX_PROVIDER_RESPONSE_BYTES) {
+    throw new Error("Provider response exceeds the configured size limit.");
+  }
+
+  if (!response.body) {
+    throw new Error("Provider response body is empty.");
+  }
+
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_PROVIDER_RESPONSE_BYTES) {
+        await reader.cancel();
+        throw new Error("Provider response exceeds the configured size limit.");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
 }
 
 export async function createNvidiaChatCompletion(
@@ -130,16 +177,16 @@ export async function createNvidiaChatCompletion(
 
   let data: NvidiaChatCompletionResponse;
   try {
-    data = await response.json() as NvidiaChatCompletionResponse;
+    const parsed = await readBoundedProviderJson(response);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("Provider response is not a JSON object.");
+    }
+    data = parsed as NvidiaChatCompletionResponse;
   } catch {
     throw new NvidiaProviderError(
-      "Le service NVIDIA a renvoyé une réponse illisible.",
+      "Le service NVIDIA a renvoyé une réponse illisible ou trop volumineuse.",
       "INVALID_RESPONSE"
     );
-  }
-
-  if (!data || typeof data !== "object" || Array.isArray(data)) {
-    throw new NvidiaProviderError("La réponse NVIDIA est invalide.", "INVALID_RESPONSE");
   }
 
   const content = data.choices?.[0]?.message?.content;
