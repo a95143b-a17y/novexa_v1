@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getNvidiaPublicStatus, getNvidiaRuntimeConfig } from "../../src/lib/nvidia/config";
-import { createNvidiaChatCompletion, NvidiaProviderError } from "../../src/lib/nvidia/client";
+import { createNvidiaChatCompletion } from "../../src/lib/nvidia/client";
 
 const validMessage = [{ role: "user" as const, content: "Bonjour" }];
 
@@ -144,5 +144,18 @@ describe("NVIDIA NIM client", () => {
     await providerError(createNvidiaChatCompletion({ messages: hugeMessages }), "INVALID_INPUT");
     await providerError(createNvidiaChatCompletion({ messages: validMessage, maxTokens: 99999 }), "INVALID_INPUT");
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("rejects a response whose declared content length exceeds one MiB", async () => {
+    vi.mocked(fetch).mockResolvedValue(new Response("{}", {
+      status: 200,
+      headers: { "content-length": String(1_048_577) }
+    }));
+    await providerError(createNvidiaChatCompletion({ messages: validMessage }), "INVALID_RESPONSE");
+  });
+
+  it("rejects an oversized streamed body even without a content-length header", async () => {
+    vi.mocked(fetch).mockResolvedValue(new Response("x".repeat(1_048_577), { status: 200 }));
+    await providerError(createNvidiaChatCompletion({ messages: validMessage }), "INVALID_RESPONSE");
   });
 });
