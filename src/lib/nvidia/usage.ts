@@ -18,11 +18,16 @@ export type NvidiaUsageReservationResult =
   | { allowed: true; reservationId: string; periodStart: string }
   | { allowed: false; reason: "QUOTA_EXCEEDED" };
 
+const POSTGRES_INTEGER_MAX = 2_147_483_647;
+
 function isPositiveSafeInteger(value: number): boolean {
   return Number.isSafeInteger(value) && value > 0;
 }
 
 function getUtcMonthStart(now: Date): string {
+  if (!(now instanceof Date) || Number.isNaN(now.getTime())) {
+    throw new TypeError("La date de référence du quota est invalide.");
+  }
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
     .toISOString()
     .slice(0, 10);
@@ -32,6 +37,7 @@ function validatePolicy(policy: NvidiaUsagePolicy): void {
   if (
     !policy ||
     !isPositiveSafeInteger(policy.maxRequestsPerMonth) ||
+    policy.maxRequestsPerMonth > POSTGRES_INTEGER_MAX ||
     !isPositiveSafeInteger(policy.maxTokensPerMonth)
   ) {
     throw new TypeError("La politique de quota NVIDIA est invalide.");
@@ -54,8 +60,8 @@ export async function reserveNvidiaUsage(
 ): Promise<NvidiaUsageReservationResult> {
   validateUserId(input?.userId);
   validatePolicy(input.policy);
-  if (!isPositiveSafeInteger(input.reservedTokens)) {
-    throw new TypeError("Le nombre de tokens à réserver doit être un entier positif.");
+  if (!isPositiveSafeInteger(input.reservedTokens) || input.reservedTokens > POSTGRES_INTEGER_MAX) {
+    throw new TypeError("Le nombre de tokens à réserver doit être un entier PostgreSQL positif.");
   }
 
   const periodStart = getUtcMonthStart(input.now ?? new Date());
@@ -127,7 +133,7 @@ export async function settleNvidiaUsage(
   if (typeof reservationId !== "string" || !reservationId.trim() || reservationId.length > 100) {
     throw new TypeError("L'identifiant de réservation est invalide.");
   }
-  if (!Number.isSafeInteger(actualTokens) || actualTokens < 0) {
+  if (!Number.isSafeInteger(actualTokens) || actualTokens < 0 || actualTokens > POSTGRES_INTEGER_MAX) {
     throw new TypeError("Le nombre réel de tokens est invalide.");
   }
 
