@@ -21,11 +21,22 @@ export interface NvidiaChatOptions {
   maxTokens?: number;
 }
 
+export interface NvidiaTokenUsage {
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+}
+
 interface NvidiaChatCompletionResponse {
   choices?: Array<{
     message?: { content?: string | null };
   }>;
   model?: string;
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    total_tokens?: number;
+  };
 }
 
 const MAX_PROVIDER_RESPONSE_BYTES = 1_048_576;
@@ -41,6 +52,8 @@ export class NvidiaProviderError extends Error {
       | "NETWORK_ERROR"
       | "TIMEOUT"
       | "INVALID_RESPONSE"
+      | "QUOTA_EXCEEDED"
+      | "USAGE_RECONCILIATION_FAILED"
   ) {
     super(message);
     this.name = "NvidiaProviderError";
@@ -94,7 +107,7 @@ async function readBoundedProviderJson(response: Response): Promise<unknown> {
 
 export async function createNvidiaChatCompletion(
   options: NvidiaChatOptions
-): Promise<{ content: string; model: string }> {
+): Promise<{ content: string; model: string; usage?: NvidiaTokenUsage }> {
   const config = getNvidiaRuntimeConfig();
 
   if (!config.enabled) {
@@ -194,10 +207,22 @@ export async function createNvidiaChatCompletion(
     throw new NvidiaProviderError("La réponse NVIDIA ne contient aucun texte exploitable.", "INVALID_RESPONSE");
   }
 
+  const promptTokens = data.usage?.prompt_tokens;
+  const completionTokens = data.usage?.completion_tokens;
+  const totalTokens = data.usage?.total_tokens;
+  const usage =
+    Number.isSafeInteger(promptTokens) && promptTokens! >= 0 &&
+    Number.isSafeInteger(completionTokens) && completionTokens! >= 0 &&
+    Number.isSafeInteger(totalTokens) && totalTokens! >= 0 &&
+    totalTokens === promptTokens! + completionTokens!
+      ? { promptTokens: promptTokens!, completionTokens: completionTokens!, totalTokens: totalTokens! }
+      : undefined;
+
   return {
     content,
     model: typeof data.model === "string" && data.model.length <= 256
       ? data.model
       : config.model,
+    ...(usage ? { usage } : {}),
   };
 }
