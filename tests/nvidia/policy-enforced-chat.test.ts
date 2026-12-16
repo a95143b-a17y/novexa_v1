@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   resolve: vi.fn(),
+  entitlements: vi.fn(),
   reserve: vi.fn(),
   settle: vi.fn(),
   release: vi.fn()
@@ -9,6 +10,9 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("../../src/lib/nvidia/policy", () => ({
   resolveNvidiaUsagePolicies: mocks.resolve
+}));
+vi.mock("../../src/lib/nvidia/entitlements", () => ({
+  resolveVerifiedNvidiaEntitlements: mocks.entitlements
 }));
 vi.mock("../../src/lib/nvidia/usage", () => ({
   reserveNvidiaUsage: mocks.reserve,
@@ -20,7 +24,6 @@ import { createNvidiaChatCompletionWithPolicy } from "../../src/lib/nvidia/polic
 
 const input = {
   userId: "learner-1",
-  verifiedPlanCode: "level_3",
   institutionId: "123e4567-e89b-42d3-a456-426614174000",
   options: { messages: [{ role: "user" as const, content: "Bonjour" }] },
   reservedTokens: 200
@@ -45,6 +48,12 @@ describe("policy-enforced NVIDIA chat", () => {
     vi.clearAllMocks();
     configureNvidia();
     vi.stubGlobal("fetch", vi.fn());
+    mocks.entitlements.mockResolvedValue({
+      planCode: "level_3",
+      personalSubscription: true,
+      institutionSubscription: true,
+      institutionId: input.institutionId
+    });
     mocks.resolve.mockResolvedValue({ individualPolicy, institutionPolicy, source: "plan" });
     mocks.reserve.mockResolvedValue({
       allowed: true,
@@ -69,6 +78,10 @@ describe("policy-enforced NVIDIA chat", () => {
 
     await createNvidiaChatCompletionWithPolicy(input);
 
+    expect(mocks.entitlements).toHaveBeenCalledWith({
+      userId: "learner-1",
+      institutionId: input.institutionId
+    });
     expect(mocks.resolve).toHaveBeenCalledWith({
       userId: "learner-1",
       planCode: "level_3",
@@ -84,9 +97,9 @@ describe("policy-enforced NVIDIA chat", () => {
   });
 
   it("does not reserve or call NVIDIA when policy resolution fails", async () => {
-    mocks.resolve.mockRejectedValue(new Error("No active policy"));
+    mocks.entitlements.mockRejectedValue(new Error("No verified subscription"));
 
-    await expect(createNvidiaChatCompletionWithPolicy(input)).rejects.toThrow("No active policy");
+    await expect(createNvidiaChatCompletionWithPolicy(input)).rejects.toThrow("No verified subscription");
     expect(mocks.reserve).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
   });
