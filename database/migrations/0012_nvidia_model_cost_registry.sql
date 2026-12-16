@@ -6,6 +6,10 @@ CREATE TABLE IF NOT EXISTS nvidia_models (
   provider_model_id TEXT NOT NULL UNIQUE,
   capability VARCHAR(24) NOT NULL
     CHECK (capability IN ('chat','embeddings','vision','ocr','video','speech','reranking')),
+  deployment_mode VARCHAR(20) NOT NULL DEFAULT 'hosted_api'
+    CHECK (deployment_mode IN ('hosted_api','self_hosted_nim')),
+  tokenizer_strategy VARCHAR(24) NOT NULL DEFAULT 'provider_usage'
+    CHECK (tokenizer_strategy IN ('provider_usage','nim_tokenize','model_library','unsupported')),
   tokenizer_id VARCHAR(160),
   context_window_tokens INTEGER CHECK (context_window_tokens IS NULL OR context_window_tokens > 0),
   max_output_tokens INTEGER CHECK (max_output_tokens IS NULL OR max_output_tokens > 0),
