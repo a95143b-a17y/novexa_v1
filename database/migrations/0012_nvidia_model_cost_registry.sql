@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS nvidia_models (
 CREATE TABLE IF NOT EXISTS nvidia_model_price_versions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   model_key VARCHAR(120) NOT NULL REFERENCES nvidia_models(model_key) ON DELETE CASCADE,
-  currency CHAR(3) NOT NULL DEFAULT 'USD',
+  currency CHAR(3) NOT NULL DEFAULT 'USD' CHECK (currency = 'USD'),
   input_microusd_per_million BIGINT NOT NULL CHECK (input_microusd_per_million >= 0),
   output_microusd_per_million BIGINT NOT NULL CHECK (output_microusd_per_million >= 0),
   source_url TEXT NOT NULL,
