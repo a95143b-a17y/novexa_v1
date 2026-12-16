@@ -27,7 +27,7 @@ const policyId = "123e4567-e89b-42d3-a456-426614174000";
 function request(method: string, body?: unknown) {
   return new NextRequest("http://localhost/api/admin/providers/nvidia/policies", {
     method,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", origin: "http://localhost" },
     ...(body === undefined ? {} : { body: JSON.stringify(body) })
   });
 }
@@ -63,6 +63,22 @@ describe("NVIDIA quota policy admin route", () => {
     await expect(response.json()).resolves.toMatchObject({
       policies: [{ id: policyId, status: "draft" }]
     });
+  });
+
+  it("rejects cross-origin policy mutations", async () => {
+    const crossOrigin = new NextRequest("http://localhost/api/admin/providers/nvidia/policies", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "https://attacker.example" },
+      body: JSON.stringify({
+        scopeType: "plan",
+        scopeKey: "level_2",
+        maxRequestsPerMonth: 100,
+        maxTokensPerMonth: 50_000
+      })
+    });
+    const response = await POST(crossOrigin);
+    expect(response.status).toBe(403);
+    expect(mocks.connect).not.toHaveBeenCalled();
   });
 
   it("creates a draft policy and an audit proposal, never an active policy", async () => {
