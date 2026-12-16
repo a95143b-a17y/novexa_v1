@@ -31,4 +31,4 @@ The database row update is the concurrency boundary; application-memory counters
 
 ## Migration safety
 
-Migration `0004_nvidia_usage_quotas.sql` is additive and is not run by the application. Apply only after review, backup and explicit approval in a non-production environment first.
+Migration `0010_nvidia_usage_quotas.sql` is additive and is not run by the application. The number 0010 deliberately follows the separate integration branch migrations 0004–0009. Apply only after the branches are reconciled, then after review, backup and explicit approval in a non-production environment first.
