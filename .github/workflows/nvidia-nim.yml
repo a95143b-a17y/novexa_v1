@@ -21,6 +21,7 @@ on:
       - "feat/nvidia-usage-reservations"
       - "feat/nvidia-institution-quotas"
       - "feat/nvidia-quota-policy-resolver"
+      - "feat/nvidia-policy-enforced-inference"
 
 permissions:
   contents: read

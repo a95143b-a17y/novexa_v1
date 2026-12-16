@@ -55,3 +55,15 @@ The server-only policy resolver uses this precedence for the individual allowanc
 When an institution is selected, an active institution policy is also required and returned as a second pooled ceiling. Effective dates are checked against database time. Missing policies and malformed stored values fail closed.
 
 The resolver does not read subscription state itself. Its caller must derive the plan code from a verified server-side subscription/entitlement; a browser-supplied plan code is not trusted. No policy values are seeded and no admin write API is exposed yet.
+
+
+## Policy-enforced chat lifecycle
+
+The server-only `createNvidiaChatCompletionWithPolicy` orchestration:
+1. resolves the active user/plan policy and optional institution policy;
+2. reserves the individual and institution budgets transactionally;
+3. calls the NVIDIA chat adapter only after both reservations succeed;
+4. settles actual provider token usage, or the full reservation if usage metadata is absent;
+5. releases reserved capacity after a provider failure.
+
+This is an internal service, not an HTTP endpoint. It does not authenticate sessions itself. Only a server route that has verified the session, role, subscription entitlement and institution membership context may call it. The caller must provide a conservative tokenizer-based reservation estimate. No route is exposed until those checks and the relevant billing schema are integrated.
