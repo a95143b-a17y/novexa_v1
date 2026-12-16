@@ -1,0 +1,34 @@
+# NVIDIA NIM — usage reservations and quotas
+
+## Scope
+
+This module implements an atomic, per-user monthly reservation ledger for NVIDIA requests. It is an enforcement primitive, not a complete billing system.
+
+## Data model
+
+- `nvidia_usage_buckets`: one row per user and UTC calendar month, with request count, reserved tokens and consumed tokens.
+- `nvidia_usage_reservations`: one row per attempted provider call, with reserved token estimate and a terminal state (`settled` or `released`).
+- No prompt, response, course content, learner name, or provider credential is stored.
+
+## Transaction model
+
+1. The caller supplies the authenticated user ID, a conservative token estimate and a policy.
+2. A transaction creates the monthly bucket if needed.
+3. A conditional SQL update atomically checks both the request ceiling and token ceiling while reserving capacity.
+4. Only after a successful reservation may the caller invoke the provider.
+5. On success, the caller settles the reservation with actual token usage.
+6. On provider failure, the caller releases reserved tokens. The attempt remains counted against the monthly request ceiling.
+
+The database row update is the concurrency boundary; application-memory counters are not used.
+
+## Policy ownership and limitations
+
+- The caller supplies `maxRequestsPerMonth` and `maxTokensPerMonth`; this code does not invent plan quotas or provider prices.
+- The caller must calculate a conservative token reservation using the selected model's tokenizer and maximum output allowance.
+- Actual usage can exceed the estimate; it is recorded in full and subsequent reservations are denied when the ceiling is reached.
+- The current scope is per-user. Institution-wide pooled quotas, subscription-tier policy resolution, USD cost accounting, refunds and admin override workflows are not implemented.
+- The service is not yet wired to an inference route. Do not expose inference until the authenticated caller, model-aware token estimation, provider usage reconciliation and policy source are implemented and tested together.
+
+## Migration safety
+
+Migration `0010_nvidia_usage_quotas.sql` is additive and is not run by the application. The number 0010 deliberately follows the separate integration branch migrations 0004–0009. Apply only after the branches are reconciled, then after review, backup and explicit approval in a non-production environment first.
