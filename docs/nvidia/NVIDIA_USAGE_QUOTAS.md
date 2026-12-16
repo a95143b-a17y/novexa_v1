@@ -80,3 +80,15 @@ The entitlement resolver reads only Stripe subscription records synchronized by 
 For an institution context, the user must also have an active membership and the institution must have its own active subscription. A personal subscription takes precedence for the individual plan; the institution subscription supplies access when the user has no personal subscription. Unsupported, missing or expired entitlements fail closed.
 
 This resolver assumes the subscription rows are written only by the verified Stripe webhook. It does not activate Stripe LIVE, change checkout prices, or expose a route. The service must still be called only after a request handler validates the authenticated session and allowed role.
+
+
+## Model registry and cost accounting
+
+Migration `0012_nvidia_model_cost_registry.sql` adds:
+- a capability-aware model registry with tokenizer ID, context/output limits, modalities and official documentation URL;
+- versioned price records with source URL, verification timestamp and effective dates;
+- optional model, price version, token breakdown and cost fields on usage reservations.
+
+No model or price is seeded or automatically approved. A model must be checked against its current NVIDIA documentation and the price record must be verified before activation. Price rates are stored in integer microUSD per million tokens, with USD explicitly constrained in the schema.
+
+The cost helper uses integer `BigInt` arithmetic and rounds upward to the nearest microUSD. It does not estimate tokens; token counts must come from the selected model's tokenizer or validated provider usage metadata. This prevents a placeholder tokenizer or invented price from being treated as production data.
