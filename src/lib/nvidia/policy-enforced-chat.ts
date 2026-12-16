@@ -6,6 +6,7 @@ import {
   type NvidiaChatOptions
 } from "./client";
 import { resolveNvidiaUsagePolicies } from "./policy";
+import { resolveVerifiedNvidiaEntitlements } from "./entitlements";
 import {
   releaseNvidiaUsageReservation,
   reserveNvidiaUsage,
@@ -15,8 +16,6 @@ import {
 export interface PolicyEnforcedNvidiaChatInput {
   /** Authenticated user ID taken from the server session. */
   userId: string;
-  /** Verified server-side plan entitlement; never pass a browser value. */
-  verifiedPlanCode: string;
   /** Optional active institution selected and authorized by the server. */
   institutionId?: string;
   options: NvidiaChatOptions;
@@ -34,10 +33,15 @@ export interface PolicyEnforcedNvidiaChatInput {
 export async function createNvidiaChatCompletionWithPolicy(
   input: PolicyEnforcedNvidiaChatInput
 ) {
+  const entitlements = await resolveVerifiedNvidiaEntitlements({
+    userId: input.userId,
+    institutionId: input.institutionId
+  });
+
   const policies = await resolveNvidiaUsagePolicies({
     userId: input.userId,
-    planCode: input.verifiedPlanCode,
-    institutionId: input.institutionId
+    planCode: entitlements.planCode,
+    institutionId: entitlements.institutionId
   });
 
   const reservation = await reserveNvidiaUsage({
