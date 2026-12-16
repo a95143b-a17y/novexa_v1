@@ -24,8 +24,8 @@ describe("NVIDIA cost calculation", () => {
     expect(calculateNvidiaCostMicrousd({
       inputTokens: 0,
       outputTokens: 0,
-      inputMicrousdPerMillion: 5_000_00BigInt(0),
-      outputMicrousdPerMillion: 10_000_00BigInt(0)
+      inputMicrousdPerMillion: BigInt(5_000_000),
+      outputMicrousdPerMillion: BigInt(10_000_000)
     })).toBe(BigInt(0));
   });
 
@@ -33,9 +33,9 @@ describe("NVIDIA cost calculation", () => {
     expect(calculateNvidiaCostMicrousd({
       inputTokens: 2_000_000,
       outputTokens: 0,
-      inputMicrousdPerMillion: 9_000_000_000_00BigInt(0),
+      inputMicrousdPerMillion: BigInt(9_000_000_000_000),
       outputMicrousdPerMillion: BigInt(0)
-    })).toBe(18_000_000_000_00BigInt(0));
+    })).toBe(BigInt(18_000_000_000_000));
   });
 
   it("rejects invalid token counts and non-BigInt rates", () => {
