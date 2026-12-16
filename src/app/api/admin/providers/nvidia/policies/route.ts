@@ -53,18 +53,24 @@ function validatePolicyInput(body: unknown):
   };
 }
 
-async function getPlatformAdmin(request: NextRequest) {
+async function getPlatformAdmin(request: NextRequest):
+  Promise<{ ok: true; userId: string } | { ok: false; response: NextResponse }> {
   const session = await getSessionFromHeaders(request.headers);
-  if (!session) return { response: NextResponse.json({ error: "Connexion requise." }, { status: 401 }) };
-  if (session.user.role !== "platform_admin") {
-    return { response: NextResponse.json({ error: "Accès réservé à l'administration de la plateforme." }, { status: 403 }) };
+  if (!session) {
+    return { ok: false, response: NextResponse.json({ error: "Connexion requise." }, { status: 401 }) };
   }
-  return { userId: session.user.id };
+  if (session.user.role !== "platform_admin") {
+    return {
+      ok: false,
+      response: NextResponse.json({ error: "Accès réservé à l'administration de la plateforme." }, { status: 403 })
+    };
+  }
+  return { ok: true, userId: session.user.id };
 }
 
 export async function GET(request: NextRequest) {
   const admin = await getPlatformAdmin(request);
-  if ("response" in admin) return admin.response;
+  if (!admin.ok) return admin.response;
   if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "Base de données non configurée." }, { status: 503 });
   }
@@ -86,7 +92,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const admin = await getPlatformAdmin(request);
-  if ("response" in admin) return admin.response;
+  if (!admin.ok) return admin.response;
   if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "Base de données non configurée." }, { status: 503 });
   }
@@ -132,7 +138,7 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   const admin = await getPlatformAdmin(request);
-  if ("response" in admin) return admin.response;
+  if (!admin.ok) return admin.response;
   if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "Base de données non configurée." }, { status: 503 });
   }
