@@ -19,6 +19,7 @@ on:
       - "feat/nvidia-bounded-provider-response"
       - "feat/nvidia-embeddings-adapter"
       - "feat/nvidia-usage-reservations"
+      - "feat/nvidia-institution-quotas"
 
 permissions:
   contents: read

@@ -133,4 +133,107 @@ describe("NVIDIA usage reservations", () => {
     );
     expect(mocks.query).toHaveBeenCalledWith("COMMIT");
   });
+
+  it("requires an active institution membership before reserving pooled quota", async () => {
+    mocks.query.mockImplementation(async (sql: string) => {
+      if (sql.includes("FROM institution_memberships")) return { rowCount: 0, rows: [] };
+      return { rowCount: 1, rows: [] };
+    });
+
+    await expect(reserveNvidiaUsage({
+      userId: "user-1",
+      reservedTokens: 500,
+      policy,
+      institution: {
+        institutionId: "123e4567-e89b-42d3-a456-426614174000",
+        policy
+      }
+    })).resolves.toEqual({
+      allowed: false,
+      reason: "INSTITUTION_MEMBERSHIP_REQUIRED"
+    });
+
+    expect(mocks.query.mock.calls.some(([sql]) => String(sql).includes("UPDATE nvidia_usage_buckets"))).toBe(false);
+    expect(mocks.query).toHaveBeenCalledWith("ROLLBACK");
+  });
+
+  it("reserves individual and institution allowances in one transaction", async () => {
+    mocks.query.mockImplementation(async (sql: string) => {
+      if (sql.includes("UPDATE nvidia_usage_buckets") ||
+          sql.includes("UPDATE nvidia_institution_usage_buckets")) {
+        return { rowCount: 1, rows: [{ request_count: 1 }] };
+      }
+      if (sql.includes("INSERT INTO nvidia_usage_reservations")) {
+        return { rowCount: 1, rows: [{ id: "reservation-org-1" }] };
+      }
+      return { rowCount: 1, rows: [] };
+    });
+
+    await expect(reserveNvidiaUsage({
+      userId: "user-1",
+      reservedTokens: 500,
+      policy,
+      institution: {
+        institutionId: "123e4567-e89b-42d3-a456-426614174000",
+        policy
+      }
+    })).resolves.toMatchObject({ allowed: true, reservationId: "reservation-org-1" });
+
+    expect(mocks.query).toHaveBeenCalledWith(
+      expect.stringContaining("FROM institution_memberships"),
+      ["123e4567-e89b-42d3-a456-426614174000", "user-1"]
+    );
+    expect(mocks.query).toHaveBeenCalledWith(
+      expect.stringContaining("UPDATE nvidia_institution_usage_buckets"),
+      ["123e4567-e89b-42d3-a456-426614174000", expect.any(String), 500, 100, 50_000]
+    );
+    expect(mocks.query).toHaveBeenCalledWith(
+      expect.stringContaining("institution_id"),
+      ["user-1", expect.any(String), 500, "123e4567-e89b-42d3-a456-426614174000"]
+    );
+    expect(mocks.query).toHaveBeenCalledWith("COMMIT");
+  });
+
+  it("rolls back the personal reservation if the institution ceiling is reached", async () => {
+    mocks.query.mockImplementation(async (sql: string) => {
+      if (sql.includes("UPDATE nvidia_institution_usage_buckets")) return { rowCount: 0, rows: [] };
+      if (sql.includes("UPDATE nvidia_usage_buckets")) return { rowCount: 1, rows: [] };
+      return { rowCount: 1, rows: [] };
+    });
+
+    await expect(reserveNvidiaUsage({
+      userId: "user-1",
+      reservedTokens: 500,
+      policy,
+      institution: {
+        institutionId: "123e4567-e89b-42d3-a456-426614174000",
+        policy
+      }
+    })).resolves.toEqual({ allowed: false, reason: "QUOTA_EXCEEDED" });
+
+    expect(mocks.query).toHaveBeenCalledWith("ROLLBACK");
+    expect(mocks.query.mock.calls.some(([sql]) => String(sql).includes("INSERT INTO nvidia_usage_reservations"))).toBe(false);
+  });
+
+  it("settles both personal and institution counters for a pooled reservation", async () => {
+    mocks.query.mockImplementation(async (sql: string) => {
+      if (sql.includes("SELECT user_id")) {
+        return { rowCount: 1, rows: [{
+          user_id: "user-1",
+          period_start: "2026-12-01",
+          reserved_tokens: 500,
+          institution_id: "123e4567-e89b-42d3-a456-426614174000"
+        }] };
+      }
+      return { rowCount: 1, rows: [] };
+    });
+
+    await expect(settleNvidiaUsage("reservation-org-1", 420)).resolves.toBe(true);
+    expect(mocks.query).toHaveBeenCalledWith(
+      expect.stringContaining("UPDATE nvidia_institution_usage_buckets"),
+      ["123e4567-e89b-42d3-a456-426614174000", "2026-12-01", 500, 420]
+    );
+    expect(mocks.query).toHaveBeenCalledWith("COMMIT");
+  });
+
 });
