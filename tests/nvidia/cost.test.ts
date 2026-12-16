@@ -6,56 +6,56 @@ describe("NVIDIA cost calculation", () => {
     expect(calculateNvidiaCostMicrousd({
       inputTokens: 1_000_000,
       outputTokens: 500_000,
-      inputMicrousdPerMillion: 2_000_000n,
-      outputMicrousdPerMillion: 8_000_000n
-    })).toBe(6_000_000n);
+      inputMicrousdPerMillion: BigInt(2_000_000),
+      outputMicrousdPerMillion: BigInt(8_000_000)
+    })).toBe(BigInt(6_000_000));
   });
 
   it("rounds upward to avoid understating fractional microUSD", () => {
     expect(calculateNvidiaCostMicrousd({
       inputTokens: 1,
       outputTokens: 0,
-      inputMicrousdPerMillion: 1n,
-      outputMicrousdPerMillion: 0n
-    })).toBe(1n);
+      inputMicrousdPerMillion: BigInt(1),
+      outputMicrousdPerMillion: BigInt(0)
+    })).toBe(BigInt(1));
   });
 
   it("returns zero for zero tokens", () => {
     expect(calculateNvidiaCostMicrousd({
       inputTokens: 0,
       outputTokens: 0,
-      inputMicrousdPerMillion: 5_000_000n,
-      outputMicrousdPerMillion: 10_000_000n
-    })).toBe(0n);
+      inputMicrousdPerMillion: 5_000_00BigInt(0),
+      outputMicrousdPerMillion: 10_000_00BigInt(0)
+    })).toBe(BigInt(0));
   });
 
   it("supports large rates without floating-point precision loss", () => {
     expect(calculateNvidiaCostMicrousd({
       inputTokens: 2_000_000,
       outputTokens: 0,
-      inputMicrousdPerMillion: 9_000_000_000_000n,
-      outputMicrousdPerMillion: 0n
-    })).toBe(18_000_000_000_000n);
+      inputMicrousdPerMillion: 9_000_000_000_00BigInt(0),
+      outputMicrousdPerMillion: BigInt(0)
+    })).toBe(18_000_000_000_00BigInt(0));
   });
 
   it("rejects invalid token counts and non-BigInt rates", () => {
     expect(() => calculateNvidiaCostMicrousd({
       inputTokens: -1,
       outputTokens: 0,
-      inputMicrousdPerMillion: 1n,
-      outputMicrousdPerMillion: 1n
+      inputMicrousdPerMillion: BigInt(1),
+      outputMicrousdPerMillion: BigInt(1)
     })).toThrow(TypeError);
     expect(() => calculateNvidiaCostMicrousd({
       inputTokens: Number.NaN,
       outputTokens: 0,
-      inputMicrousdPerMillion: 1n,
-      outputMicrousdPerMillion: 1n
+      inputMicrousdPerMillion: BigInt(1),
+      outputMicrousdPerMillion: BigInt(1)
     })).toThrow(TypeError);
     expect(() => calculateNvidiaCostMicrousd({
       inputTokens: 1,
       outputTokens: 1,
       inputMicrousdPerMillion: 1 as unknown as bigint,
-      outputMicrousdPerMillion: 1n
+      outputMicrousdPerMillion: BigInt(1)
     })).toThrow(TypeError);
   });
 });
