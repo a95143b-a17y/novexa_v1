@@ -23,6 +23,7 @@ on:
       - "feat/nvidia-quota-policy-resolver"
       - "feat/nvidia-policy-enforced-inference"
       - "feat/nvidia-verified-entitlements"
+      - "feat/nvidia-model-cost-registry"
 
 permissions:
   contents: read
