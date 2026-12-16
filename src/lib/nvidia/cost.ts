@@ -23,9 +23,9 @@ export function calculateNvidiaCostMicrousd(input: NvidiaCostInput): bigint {
   }
   if (
     typeof input.inputMicrousdPerMillion !== "bigint" ||
-    input.inputMicrousdPerMillion < 0n ||
+    input.inputMicrousdPerMillion < BigInt(0) ||
     typeof input.outputMicrousdPerMillion !== "bigint" ||
-    input.outputMicrousdPerMillion < 0n
+    input.outputMicrousdPerMillion < BigInt(0)
   ) {
     throw new TypeError("Les tarifs NVIDIA vérifiés sont invalides.");
   }
@@ -33,5 +33,5 @@ export function calculateNvidiaCostMicrousd(input: NvidiaCostInput): bigint {
   const numerator =
     BigInt(input.inputTokens) * input.inputMicrousdPerMillion +
     BigInt(input.outputTokens) * input.outputMicrousdPerMillion;
-  return (numerator + 999_999n) / 1_000_000n;
+  return (numerator + BigInt(999_999)) / BigInt(1_000_000);
 }
