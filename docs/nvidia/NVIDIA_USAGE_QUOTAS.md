@@ -32,3 +32,15 @@ The database row update is the concurrency boundary; application-memory counters
 ## Migration safety
 
 Migration `0010_nvidia_usage_quotas.sql` is additive and is not run by the application. The number 0010 deliberately follows the separate integration branch migrations 0004–0009. Apply only after the branches are reconciled, then after review, backup and explicit approval in a non-production environment first.
+
+
+## Institution-level pooled quotas
+
+Migration `0011_nvidia_institution_quotas.sql` adds:
+- a policy registry with draft/active/archived states and effective dates;
+- a monthly institution bucket, separate from each member's personal bucket;
+- an optional institution reference on each usage reservation.
+
+When an institution is supplied, the usage service verifies an active membership and reserves both the personal and institution allowances in the same database transaction. If either ceiling is reached, the whole reservation is rolled back. Settlement and release update both ledgers.
+
+No policy rows are seeded. This is intentional: NOVEXA must approve real request/token limits per plan and institution before activation. The registry does not currently resolve Stripe subscriptions or set prices. The trusted server caller must supply the individual and institution policies. Institution administration screens, policy-change authorization and pooled quota reporting remain separate work.
