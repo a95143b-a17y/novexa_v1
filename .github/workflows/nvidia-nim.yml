@@ -20,6 +20,7 @@ on:
       - "feat/nvidia-embeddings-adapter"
       - "feat/nvidia-usage-reservations"
       - "feat/nvidia-institution-quotas"
+      - "feat/nvidia-quota-policy-resolver"
 
 permissions:
   contents: read

@@ -44,3 +44,14 @@ Migration `0011_nvidia_institution_quotas.sql` adds:
 When an institution is supplied, the usage service verifies an active membership and reserves both the personal and institution allowances in the same database transaction. If either ceiling is reached, the whole reservation is rolled back. Settlement and release update both ledgers.
 
 No policy rows are seeded. This is intentional: NOVEXA must approve real request/token limits per plan and institution before activation. The registry does not currently resolve Stripe subscriptions or set prices. The trusted server caller must supply the individual and institution policies. Institution administration screens, policy-change authorization and pooled quota reporting remain separate work.
+
+
+## Active policy resolution
+
+The server-only policy resolver uses this precedence for the individual allowance:
+1. an active user-specific override;
+2. otherwise, the active policy for the user's verified plan code.
+
+When an institution is selected, an active institution policy is also required and returned as a second pooled ceiling. Effective dates are checked against database time. Missing policies and malformed stored values fail closed.
+
+The resolver does not read subscription state itself. Its caller must derive the plan code from a verified server-side subscription/entitlement; a browser-supplied plan code is not trusted. No policy values are seeded and no admin write API is exposed yet.
