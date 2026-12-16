@@ -15,6 +15,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
 }
 
+function hasSameOrigin(request: NextRequest): boolean {
+  return request.headers.get("origin") === request.nextUrl.origin;
+}
+
 function validatePolicyInput(body: unknown):
   | { valid: true; scopeType: ScopeType; scopeKey: string; maxRequests: number; maxTokens: number }
   | { valid: false; error: string } {
@@ -93,6 +97,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const admin = await getPlatformAdmin(request);
   if (!admin.ok) return admin.response;
+  if (!hasSameOrigin(request)) {
+    return NextResponse.json({ error: "Origine de requête non autorisée." }, { status: 403 });
+  }
   if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "Base de données non configurée." }, { status: 503 });
   }
@@ -139,6 +146,9 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   const admin = await getPlatformAdmin(request);
   if (!admin.ok) return admin.response;
+  if (!hasSameOrigin(request)) {
+    return NextResponse.json({ error: "Origine de requête non autorisée." }, { status: 403 });
+  }
   if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "Base de données non configurée." }, { status: 503 });
   }
