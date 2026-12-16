@@ -67,3 +67,16 @@ The server-only `createNvidiaChatCompletionWithPolicy` orchestration:
 5. releases reserved capacity after a provider failure.
 
 This is an internal service, not an HTTP endpoint. It does not authenticate sessions itself. Only a server route that has verified the session, role, subscription entitlement and institution membership context may call it. The caller must provide a conservative tokenizer-based reservation estimate. No route is exposed until those checks and the relevant billing schema are integrated.
+
+
+## Verified subscription entitlement
+
+The entitlement resolver reads only Stripe subscription records synchronized by the server webhook. It requires:
+- provider `stripe`;
+- status `active` or `trialing`;
+- a current billing period with a start no later than database time and an end later than database time;
+- a supported NOVEXA plan code (`level_2` or `level_3`).
+
+For an institution context, the user must also have an active membership and the institution must have its own active subscription. A personal subscription takes precedence for the individual plan; the institution subscription supplies access when the user has no personal subscription. Unsupported, missing or expired entitlements fail closed.
+
+This resolver assumes the subscription rows are written only by the verified Stripe webhook. It does not activate Stripe LIVE, change checkout prices, or expose a route. The service must still be called only after a request handler validates the authenticated session and allowed role.
