@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ADMIN_AGENTS } from "@/lib/admin-agents";
 import AgentDesk from "./agent-desk";
 import UserManagement from "./user-management";
@@ -8,6 +8,7 @@ import UserManagement from "./user-management";
 type Source = { title: string; url: string };
 type Discovery = { text: string; sources: Source[]; createdAt: string };
 type Inspection = { url: string; title: string; text: string };
+type Overview = { users: { total: number; verified: number }; institutions: { total: number; active: number }; subscriptions: { status: string; total: number }[]; auditEventsLast24Hours: number; generatedAt: string };
 
 const agentIcons: Record<string, string> = { nexus: "◈", finora: "€", aegis: "⬡", orbis: "◎", pulse: "⌁", atlas: "✦" };
 
@@ -20,6 +21,21 @@ export default function AdminDashboard() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [proposalUrl, setProposalUrl] = useState("");
+  const [overview, setOverview] = useState<Overview | null>(null);
+  const [overviewError, setOverviewError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/overview", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Indicateurs indisponibles.");
+        return data as Overview;
+      })
+      .then((data) => { if (active) setOverview(data); })
+      .catch((error) => { if (active) setOverviewError(error instanceof Error ? error.message : "Indicateurs indisponibles."); });
+    return () => { active = false; };
+  }, []);
 
   async function logout() {
     await fetch("/api/auth/sign-out", { method: "POST" });
@@ -84,20 +100,31 @@ export default function AdminDashboard() {
         <a className="admin-nav-link" href="#accounts">◎ Comptes</a>
         <a className="admin-nav-link" href="#atlas">◎ Programmes · ATLAS</a>
         <a className="admin-nav-link" href="#activity">⌁ Intégrations</a>
-        <div className="admin-sidebar-bottom"><span className="admin-live-dot" /> Espace administrateur<p>Les connecteurs externes restent désactivés tant que leurs secrets ne sont pas configurés.</p></div>
+        <div className="admin-sidebar-bottom"><span className="admin-live-dot" /> Espace Administrateur suprême central<p>Les actions sensibles restent protégées par authentification renforcée, permissions et journal d'audit.</p></div>
       </aside>
 
       <section className="admin-main">
         <header className="admin-topbar">
-          <div><span className="admin-muted">NOVEXA / </span>Console de commandement</div>
+          <div><span className="admin-muted">NOVEXA / </span>Commandement suprême central</div>
           <div className="admin-top-actions"><span className="admin-env">ENVIRONNEMENT DE CONFIGURATION</span><button className="admin-ghost-button" onClick={logout}>Déconnexion ↗</button></div>
         </header>
         <div className="admin-content" id="overview">
           <div className="admin-heading">
-            <div><p className="admin-kicker">CENTRE DE PILOTAGE · V1</p><h1>Commandement <span>NOVEXA</span></h1><p className="admin-muted">Une équipe de six agents spécialisés pour superviser la plateforme et préparer les opérations.</p></div>
-            <div className="admin-status-card"><span className="admin-status-dot" /> Console protégée <small>Les connecteurs doivent encore être configurés.</small></div>
+            <div><p className="admin-kicker">AUTORITÉ CENTRALE · SUPER ADMIN</p><h1>Commandement central <span>NOVEXA</span></h1><p className="admin-muted">Contrôle central des utilisateurs, robots, établissements, abonnements, promotions, sécurité, intégrations et infrastructures.</p></div>
+            <div className="admin-status-card"><span className="admin-status-dot" /> Administrateur suprême central <small>Les connecteurs doivent encore être configurés.</small></div>
           </div>
           <div className="admin-notice"><b>Mode initialisation</b><span>Les six robots sont définis. ATLAS dispose d'un premier flux de recherche qui nécessite une clé OpenAI.</span></div>
+
+          <section className="admin-section" aria-label="Indicateurs centraux">
+            <div className="admin-section-heading"><div><p className="admin-kicker">SUPERVISION GLOBALE</p><h2>Indicateurs de la plateforme</h2></div><span className="admin-count">DONNÉES AGRÉGÉES</span></div>
+            {overviewError && <div className="admin-feedback" role="status">{overviewError}</div>}
+            <div className="admin-integration-grid">
+              <div><b>{overview ? overview.users.total.toLocaleString("fr-FR") : "—"}</b><span>Comptes utilisateurs</span><em>{overview ? overview.users.verified.toLocaleString("fr-FR") + " e-mails vérifiés" : "Chargement"}</em></div>
+              <div><b>{overview ? overview.institutions.total.toLocaleString("fr-FR") : "—"}</b><span>Établissements</span><em>{overview ? overview.institutions.active.toLocaleString("fr-FR") + " actifs" : "Chargement"}</em></div>
+              <div><b>{overview ? overview.subscriptions.reduce((sum, item) => sum + item.total, 0).toLocaleString("fr-FR") : "—"}</b><span>Abonnements</span><em>{overview ? overview.subscriptions.map((item) => item.status + " : " + item.total).join(" · ") || "Aucun abonnement" : "Chargement"}</em></div>
+              <div><b>{overview ? overview.auditEventsLast24Hours.toLocaleString("fr-FR") : "—"}</b><span>Événements d'audit · 24 h</span><em>Supervision et traçabilité</em></div>
+            </div>
+          </section>
 
           <section className="admin-section" id="agents">
             <div className="admin-section-heading"><div><p className="admin-kicker">DIRECTION ET DÉPARTEMENTS</p><h2>Les six robots administrateurs</h2></div><span className="admin-count">06 AGENTS DÉFINIS</span></div>
@@ -160,7 +187,7 @@ export default function AdminDashboard() {
               <div><b>Veille Vercel</b><span>Recherche automatique hebdomadaire</span><em>Production + CRON_SECRET requis</em></div>
             </div>
           </section>
-          <footer className="admin-footer">NOVEXA · Console administrateur · Aucun programme n'est publié sans validation humaine.</footer>
+          <footer className="admin-footer">NOVEXA · Commandement suprême central NOVEXA · Aucun programme n'est publié sans validation humaine.</footer>
         </div>
       </section>
     </main>

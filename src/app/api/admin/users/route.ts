@@ -17,7 +17,8 @@ function isAssignableRole(role: unknown): role is AssignableRole {
 
 export async function GET(request: NextRequest) {
   if (!isDatabaseConfigured()) return NextResponse.json({ error: "Base de données non configurée." }, { status: 503 });
-  if (!(await isPlatformAdmin(request.headers))) return NextResponse.json({ error: "Accès administrateur requis." }, { status: 401 });
+  const session = await getSessionFromHeaders(request.headers);
+  if (!session || session.user.role !== "platform_admin") return NextResponse.json({ error: "Accès Administrateur suprême central requis." }, { status: 401 });
   const search = (request.nextUrl.searchParams.get("q") || "").trim().slice(0, 100);
   const offset = Math.max(0, Math.min(5000, Number(request.nextUrl.searchParams.get("offset") || "0") || 0));
 
@@ -26,6 +27,8 @@ export async function GET(request: NextRequest) {
       `SELECT u.id, u.name, u.email, u.role,
               u."emailVerified" AS email_verified,
               p.status::text AS profile_status,
+              p.preferred_language,
+              p.timezone,
               p.created_at
        FROM "user" u
        LEFT JOIN profiles p ON p.id = u.id
@@ -33,6 +36,10 @@ export async function GET(request: NextRequest) {
        ORDER BY p.created_at DESC NULLS LAST, u.id DESC
        LIMIT 50 OFFSET $2`,
       [search, offset]
+    );
+    await getDatabasePool().query(
+      "INSERT INTO audit_events (actor_user_id, action, target_type, target_id, status, requires_human_approval, event_data) VALUES ($1, 'admin.user_directory.read', 'user_directory', 'directory', 'executed', false, $2::jsonb)",
+      [session.user.id, JSON.stringify({ searchUsed: Boolean(search), resultCount: result.rowCount, offset })]
     );
     return NextResponse.json({
       users: result.rows.map((row) => ({
@@ -42,6 +49,8 @@ export async function GET(request: NextRequest) {
         role: row.role,
         emailVerified: Boolean(row.email_verified),
         status: row.profile_status || "profile_missing",
+        preferredLanguage: row.preferred_language || "fr",
+        timezone: row.timezone || null,
         createdAt: row.created_at
       })),
       offset,
