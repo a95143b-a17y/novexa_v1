@@ -17,7 +17,9 @@ Explicit non-goals:
 - no always-on camera or microphone;
 - no recording of a session by default;
 - no autonomous activation of paid providers or production endpoints;
-- no production database migration or deployment in this phase.
+- no production database migration or deployment in this phase;
+- no religion inference or mandatory religion field for promotion targeting;
+- no unrestricted administrator access to every personal or sensitive user field.
 
 ## 2. Shared architecture
 
@@ -277,20 +279,86 @@ Exit gate: no manipulative emotional behavior, no biometric processing and paren
 - Document rollback and disable switches.
 - Production rollout requires separate explicit approval.
 
-## 12. Current execution status
+## 12. Identity assurance without face recognition
+
+A profile photograph is a display avatar only. It is not proof that the person in front of the robot owns the account. NOVEXA must not compare a live camera image with the profile image, generate face embeddings, perform face matching or silently infer identity.
+
+Identity assurance is provided by the authenticated account session and risk-based, non-biometric checks:
+- normal session: verify the authenticated NOVEXA session and its expiry;
+- new device, suspicious activity or high-risk action: require a passkey or one-time code through a verified channel;
+- child account: use the parent/guardian approval and account controls applicable to the action;
+- unresolved support case: use a documented manual review that does not require face recognition.
+
+The live avatar feature must be unavailable until the session is authenticated and the user has separately consented to camera/microphone access. Camera permission is for the live conversation only, not for identity verification. Do not request GPS coordinates as an identity factor. Store the verification method, status, timestamps and policy version only; do not store face images or biometric templates for this purpose.
+
+## 13. Administrator command centre and data access
+
+The platform owner needs a comprehensive operational view, but "administrator" must not mean unrestricted access to every personal field. Apply least privilege, purpose limitation and auditable access.
+
+### Global operational dashboard
+The owner-level dashboard may aggregate:
+- total accounts, active accounts and account lifecycle states;
+- subscription tier, payment state and billing events needed for support;
+- robot/session availability, errors, latency, usage and provider costs;
+- security alerts, suspicious login events and account recovery status;
+- support cases, consent status and data-retention/deletion workflow status;
+- aggregated promotion reach, event opt-ins and campaign performance.
+
+### Account detail view
+A restricted account detail view may show only fields needed for a defined operational purpose, such as account ID, display name, verified contact status, role, tenant, subscription state, locale, country selected in the account, security status and recent audit events. Mask contact details by default where possible.
+
+### Sensitive data boundary
+- Do not expose passwords, authentication tokens, passkeys, recovery secrets, raw identity documents, raw audio/video, private message content or full transcripts in the general admin dashboard.
+- Do not expose a user's religious belief or other special-category data in general account lists.
+- Support access to a specific user's content only for a documented support/security case, with a reason, narrowly scoped permissions, time limit and audit record.
+- Sensitive-data access must be exceptional, separately approved, time-limited and logged. No silent impersonation of users.
+- Every admin read of a restricted record must record actor, target, purpose/reason, timestamp and correlation ID.
+- Provide role separation: platform owner, security operator, billing operator, support operator and technical operator. Each role receives only the permissions it needs.
+- Require strong MFA for privileged accounts and re-authentication for high-risk actions.
+- Provide access reviews, export controls, retention limits and a break-glass procedure with post-event review.
+
+The owner dashboard should provide complete operational oversight and the ability to investigate incidents, not unrestricted plaintext visibility into every user's private or sensitive information.
+
+## 14. Holiday and cultural promotion preferences
+
+NOVEXA must support users whose interests span multiple national, cultural and religious calendars. A French account may opt into the French national calendar, including 14 July, and also choose Eid al-Fitr and Eid al-Adha. These choices must coexist; selecting one must never exclude another.
+
+Preferred design:
+- Ask users which events or calendars they want to follow, not "what is your religion?".
+- Let users select individual events, cultural calendars, national holidays and religious observances independently.
+- A user may select events from multiple traditions and countries, subject to the promotion's country/account eligibility rules.
+- Store selected event IDs and the country used for promotion eligibility. Do not derive or infer a religion from name, language, location, purchases, selected events or behavior.
+- Do not require a religion field to receive a promotion. Event selection is optional and editable at any time.
+- Use explicit opt-in for promotional notifications, with separate controls for in-app, email and push channels.
+- Do not expose individual event selections in general admin dashboards. Use aggregated campaign statistics; access to an individual preference requires a documented support purpose and restricted permission.
+- Do not use event preferences for unrelated profiling, advertising or eligibility decisions.
+- Provide clear controls to review, change and delete event preferences.
+
+If NOVEXA ever considers collecting religious affiliation as a separate optional profile attribute, that is a distinct special-category-data processing purpose. It requires a separate legal assessment, explicit consent where applicable, a clear explanation, strict access controls, retention/deletion rules and additional safeguards—especially for children. It must not be implemented as a prerequisite for holiday promotions.
+
+## 15. Current execution status
 
 Implemented on this branch:
 - provider-neutral TypeScript contracts for robot sessions, consent, usage, media artifacts and normalized provider errors;
 - server-only feature-flag resolution with a master switch and individual switches, all disabled by default;
 - unit tests covering disabled defaults, fail-closed behavior and selective activation;
 - an example environment file with no credentials;
-- a CI workflow path update intended to run typecheck and unit tests for these files.
+- a CI workflow path update intended to run typecheck and unit tests for these files;
+- TypeScript contracts for non-biometric identity assurance, scoped administrator permissions/audit events and user-selected holiday/event preferences.
+
+Specification additions:
+- profile photo explicitly defined as a display avatar, never identity proof;
+- non-biometric account/session verification flow documented;
+- global admin observability separated from restricted personal/sensitive data access;
+- optional event selection supports multiple national, cultural and religious observances without requiring or inferring religion;
+- special-category data protections and child-safety constraints documented.
 
 Verification still pending:
 - GitHub Actions has not yet returned a test/typecheck run for this branch;
-- the Vercel Preview deployment for the latest commit is queued and has not been confirmed Ready;
+- the Vercel Preview deployment for the latest commit has not been confirmed Ready;
 - no external provider adapter has been connected or called;
 - no HeyGen LiveAvatar entitlement, HyperFrames runtime, WebRTC SFU/TURN service or NVIDIA GPU deployment has been verified;
-- no database migration, production secret, paid provider activation or production deployment has been performed.
+- no database migration, production secret, paid provider activation or production deployment has been performed;
+- the new contracts are type definitions only; they do not yet create database tables, API routes, admin screens, preference screens or working identity-verification flows.
 
-The next step is to obtain a successful typecheck/test run, then implement the consent/session service against the repository's actual authentication and tenant model. Do not implement guessed routes or schema names before inspecting the relevant source files.
+The next step is to inspect the repository's actual authentication, authorization, tenant and data model, then implement the consent/session and preference services against those verified foundations. Do not implement guessed routes or schema names before inspecting the relevant source files.
