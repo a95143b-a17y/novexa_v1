@@ -23,7 +23,7 @@ function isTrue(value: string | undefined): boolean {
 }
 
 export function getRobotMultimodalConfig(
-  env: NodeJS.ProcessEnv = process.env
+  env: Record<string, string | undefined> = process.env
 ): RobotMultimodalConfig {
   const enabled = isTrue(env.ROBOT_MULTIMODAL_ENABLED);
 
