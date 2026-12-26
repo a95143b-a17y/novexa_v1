@@ -27,6 +27,19 @@ La France sert à tester le processus. Elle ne doit pas être considérée comme
 
 Ces pages aident ATLAS à découvrir les textes pertinents. Pour la publication d'un référentiel, le robot doit retrouver le texte officiel applicable et vérifier chaque document.
 
+### Couverture des niveaux et des voies
+
+Le registre de découverte est complété par des points d'entrée officiels distincts pour :
+
+- l'école maternelle (cycle 1) ;
+- l'école élémentaire (CP à CM2), avec contrôle des calendriers d'application par niveau ;
+- le lycée professionnel, en séparant les enseignements généraux des référentiels propres aux diplômes ;
+- le cycle terminal de la voie générale ;
+- le cycle terminal de la voie technologique ;
+- les enseignements communs, spécialités et options du lycée général et technologique.
+
+Ces entrées servent à découvrir et organiser les sources. Elles ne constituent ni une collecte des programmes, ni une validation des contenus, ni une preuve de droits de reproduction. Chaque document devra être vérifié séparément.
+
 ### Ressources d'accompagnement et calendriers
 
 - **Éduscol — Niveaux** : calendrier de mise en œuvre et ressources par niveau.
