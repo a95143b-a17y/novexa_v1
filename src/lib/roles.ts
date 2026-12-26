@@ -1,6 +1,7 @@
 /**
- * Référentiel initial des rôles et permissions.
- * Ces constantes ne remplacent pas une authentification ni un contrôle serveur.
+ * Référentiel central des rôles et permissions NOVEXA.
+ * platform_admin est le rôle technique de l'Administrateur suprême central.
+ * Il conserve l'autorité de pilotage sur tous les modules de la plateforme.
  */
 export const ACCOUNT_ROLES = [
   "learner",
@@ -11,6 +12,9 @@ export const ACCOUNT_ROLES = [
 ] as const;
 
 export type AccountRole = (typeof ACCOUNT_ROLES)[number];
+
+export const SUPER_ADMIN_ROLE = "platform_admin" as const;
+export type SuperAdminRole = typeof SUPER_ADMIN_ROLE;
 
 export const PERMISSIONS = [
   "profile:read:self",
@@ -24,7 +28,22 @@ export const PERMISSIONS = [
   "learners:manage",
   "institution:manage",
   "platform:manage",
-  "guardian:read:linked"
+  "guardian:read:linked",
+  "platform:users:read",
+  "platform:users:manage",
+  "platform:roles:manage",
+  "platform:robots:manage",
+  "platform:integrations:manage",
+  "platform:billing:manage",
+  "platform:promotions:manage",
+  "platform:security:manage",
+  "platform:settings:manage",
+  "platform:audit:read",
+  "platform:incidents:manage",
+  "platform:analytics:read",
+  "platform:curriculum:manage",
+  "platform:infrastructure:manage",
+  "platform:data:governance"
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -60,6 +79,10 @@ export const ROLE_PERMISSIONS = {
   ],
   platform_admin: [...PERMISSIONS]
 } as const satisfies Record<AccountRole, readonly Permission[]>;
+
+export function isSuperAdminRole(role: unknown): role is SuperAdminRole {
+  return role === SUPER_ADMIN_ROLE;
+}
 
 export function roleHasPermission(
   role: AccountRole,
