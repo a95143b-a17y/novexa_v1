@@ -344,7 +344,12 @@ Implemented on this branch:
 - unit tests covering disabled defaults, fail-closed behavior and selective activation;
 - an example environment file with no credentials;
 - a CI workflow path update intended to run typecheck and unit tests for these files;
-- TypeScript contracts for non-biometric identity assurance, scoped administrator permissions/audit events and user-selected holiday/event preferences.
+- TypeScript contracts for non-biometric identity assurance, administrator permissions/audit events and user-selected holiday/event preferences.
+- Existing `platform_admin` role explicitly designated as the Administrateur suprême central; it receives every declared platform-management permission without changing the existing PostgreSQL enum.
+- Central dashboard labels updated and an operational overview API added for aggregate user, verified-email, institution, subscription and recent-audit counts.
+- User directory API remains restricted to `platform_admin`, now includes preferred language/timezone and logs directory reads to `audit_events`.
+- Unit tests added for central administrator role recognition and permission coverage.
+- CI workflow path filters expanded to include the central admin authorization and account-management files.
 
 Specification additions:
 - profile photo explicitly defined as a display avatar, never identity proof;
@@ -359,6 +364,9 @@ Verification still pending:
 - no external provider adapter has been connected or called;
 - no HeyGen LiveAvatar entitlement, HyperFrames runtime, WebRTC SFU/TURN service or NVIDIA GPU deployment has been verified;
 - no database migration, production secret, paid provider activation or production deployment has been performed;
-- the new contracts are type definitions only; they do not yet create database tables, API routes, admin screens, preference screens or working identity-verification flows.
+- the new robot contracts are still type definitions only; they do not yet create multimodal session routes, provider adapters or working identity-verification flows.
+- the admin overview endpoint and dashboard UI are implemented against the existing schema, but they require the NOVEXA migrations and Better Auth tables to be present in the target database.
+- the central administrator role is defined in application code and the existing enum as `platform_admin`; the actual owner account still needs to be promoted through the controlled admin-promotion process.
+- the latest Vercel Preview is still building; the earlier build failed on a TypeScript ProcessEnv typing issue, which has since been corrected in the latest branch commit.
 
 The next step is to inspect the repository's actual authentication, authorization, tenant and data model, then implement the consent/session and preference services against those verified foundations. Do not implement guessed routes or schema names before inspecting the relevant source files.
