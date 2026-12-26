@@ -5,6 +5,9 @@ on:
     paths:
       - "src/lib/nvidia/**"
       - "src/lib/robots/multimodal/**"
+      - "src/lib/roles.ts"
+      - "src/app/admin/**"
+      - "src/app/api/admin/users/**"
       - "src/app/api/admin/providers/nvidia/**"
       - "tests/nvidia/**"
       - "tests/robots/**"
