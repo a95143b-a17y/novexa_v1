@@ -85,7 +85,7 @@ export default function UserManagement() {
                   <td><b>{user.name || "Sans nom"}</b><small>{user.email}</small></td>
                   <td><span className={user.emailVerified ? "email-state verified" : "email-state"}>{user.emailVerified ? "Vérifiée" : "Non vérifiée"}</span></td>
                   <td>{user.role === "platform_admin"
-                    ? <span className="admin-role-protected">Administrateur NOVEXA · protégé</span>
+                    ? <span className="admin-role-protected">Administrateur suprême central · protégé</span>
                     : <select aria-label={"Rôle de " + user.email} value={user.role} disabled={busy} onChange={(event) => updateRole(user, event.target.value)}>
                         {roleOptions.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
                       </select>}</td>
@@ -95,7 +95,7 @@ export default function UserManagement() {
             </table>
           </div>
         }
-        <p className="user-management-foot">Le rôle administrateur principal n'est pas modifiable ici. Toute attribution de rôle est tracée dans le journal d'audit.</p>
+        <p className="user-management-foot">Le rôle Administrateur suprême central contrôle tous les modules. Il ne peut pas être modifié depuis cette liste. Les consultations et modifications administratives sont journalisées.</p>
       </div>
     </section>
   );
