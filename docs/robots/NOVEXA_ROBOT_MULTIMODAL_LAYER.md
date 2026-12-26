@@ -279,6 +279,18 @@ Exit gate: no manipulative emotional behavior, no biometric processing and paren
 
 ## 12. Current execution status
 
-This branch contains the integration specification only. No provider has been activated, no API credential has been added, no GPU workload has been launched, no database migration has been applied, and no production environment has been changed.
+Implemented on this branch:
+- provider-neutral TypeScript contracts for robot sessions, consent, usage, media artifacts and normalized provider errors;
+- server-only feature-flag resolution with a master switch and individual switches, all disabled by default;
+- unit tests covering disabled defaults, fail-closed behavior and selective activation;
+- an example environment file with no credentials;
+- a CI workflow path update intended to run typecheck and unit tests for these files.
 
-The next coding change must begin with Phase 0 repository inspection and then Phase 1 contracts. Do not implement guessed routes or schema names before reading the actual application structure.
+Verification still pending:
+- GitHub Actions has not yet returned a test/typecheck run for this branch;
+- the Vercel Preview deployment for the latest commit is queued and has not been confirmed Ready;
+- no external provider adapter has been connected or called;
+- no HeyGen LiveAvatar entitlement, HyperFrames runtime, WebRTC SFU/TURN service or NVIDIA GPU deployment has been verified;
+- no database migration, production secret, paid provider activation or production deployment has been performed.
+
+The next step is to obtain a successful typecheck/test run, then implement the consent/session service against the repository's actual authentication and tenant model. Do not implement guessed routes or schema names before inspecting the relevant source files.
