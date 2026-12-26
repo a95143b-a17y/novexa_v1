@@ -157,3 +157,85 @@ export interface RobotProviderAdapter {
   readonly provider: RobotMultimodalProvider;
   readonly capabilities: readonly RobotMultimodalCapability[];
 }
+
+/**
+ * Identity assurance is account/session based. A profile image is a display
+ * avatar only and must never be used for face matching or biometric proof.
+ */
+export type IdentityVerificationMethod =
+  | "authenticated_account_session"
+  | "passkey"
+  | "email_one_time_code"
+  | "phone_one_time_code"
+  | "guardian_approval"
+  | "manual_support_review";
+
+export type IdentityVerificationStatus =
+  | "not_required"
+  | "pending"
+  | "verified"
+  | "expired"
+  | "revoked"
+  | "failed";
+
+export interface IdentityVerificationRecord {
+  userId: string;
+  method: IdentityVerificationMethod;
+  status: IdentityVerificationStatus;
+  verifiedAt?: string;
+  expiresAt?: string;
+  policyVersion: string;
+  // Never add face images, face embeddings, biometric templates or GPS here.
+}
+
+/**
+ * Admin access is permission-scoped and audited, not an unrestricted
+ * "view every field" capability. Sensitive access requires a separate,
+ * time-limited, reasoned approval and is unavailable by default.
+ */
+export type AdminPermission =
+  | "dashboard:read"
+  | "accounts:read_limited"
+  | "security:review"
+  | "billing:read"
+  | "support:case_access"
+  | "audit:read"
+  | "sensitive_data:temporary_access";
+
+export interface AdminAccessGrant {
+  adminUserId: string;
+  permission: AdminPermission;
+  grantedAt: string;
+  expiresAt?: string;
+  approvalId?: string;
+  reason?: string;
+}
+
+export interface AdminAuditEvent {
+  actorUserId: string;
+  action: string;
+  targetType: "account" | "session" | "billing" | "security" | "preference";
+  targetId: string;
+  reason?: string;
+  occurredAt: string;
+  correlationId: string;
+}
+
+/**
+ * Promotion targeting uses user-selected event interests, never an inferred
+ * religion or other sensitive belief. Store event identifiers, not a faith
+ * label. Users can change or clear these preferences at any time.
+ */
+export interface HolidayPromotionPreferences {
+  countryCode: string;
+  selectedEventIds: string[];
+  source: "user_selected";
+  updatedAt: string;
+  marketingNotificationsEnabled: boolean;
+}
+
+export interface UpdateHolidayPromotionPreferencesInput {
+  countryCode?: string;
+  selectedEventIds: string[];
+  marketingNotificationsEnabled: boolean;
+}
