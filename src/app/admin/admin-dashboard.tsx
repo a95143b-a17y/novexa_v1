@@ -84,18 +84,18 @@ export default function AdminDashboard() {
         <a className="admin-nav-link" href="#accounts">◎ Comptes</a>
         <a className="admin-nav-link" href="#atlas">◎ Programmes · ATLAS</a>
         <a className="admin-nav-link" href="#activity">⌁ Intégrations</a>
-        <div className="admin-sidebar-bottom"><span className="admin-live-dot" /> Espace administrateur<p>Les connecteurs externes restent désactivés tant que leurs secrets ne sont pas configurés.</p></div>
+        <div className="admin-sidebar-bottom"><span className="admin-live-dot" /> Espace Administrateur suprême central<p>Les actions sensibles restent protégées par authentification renforcée, permissions et journal d'audit.</p></div>
       </aside>
 
       <section className="admin-main">
         <header className="admin-topbar">
-          <div><span className="admin-muted">NOVEXA / </span>Console de commandement</div>
+          <div><span className="admin-muted">NOVEXA / </span>Commandement suprême central</div>
           <div className="admin-top-actions"><span className="admin-env">ENVIRONNEMENT DE CONFIGURATION</span><button className="admin-ghost-button" onClick={logout}>Déconnexion ↗</button></div>
         </header>
         <div className="admin-content" id="overview">
           <div className="admin-heading">
-            <div><p className="admin-kicker">CENTRE DE PILOTAGE · V1</p><h1>Commandement <span>NOVEXA</span></h1><p className="admin-muted">Une équipe de six agents spécialisés pour superviser la plateforme et préparer les opérations.</p></div>
-            <div className="admin-status-card"><span className="admin-status-dot" /> Console protégée <small>Les connecteurs doivent encore être configurés.</small></div>
+            <div><p className="admin-kicker">AUTORITÉ CENTRALE · SUPER ADMIN</p><h1>Commandement central <span>NOVEXA</span></h1><p className="admin-muted">Contrôle central des utilisateurs, robots, établissements, abonnements, promotions, sécurité, intégrations et infrastructures.</p></div>
+            <div className="admin-status-card"><span className="admin-status-dot" /> Administrateur suprême central <small>Les connecteurs doivent encore être configurés.</small></div>
           </div>
           <div className="admin-notice"><b>Mode initialisation</b><span>Les six robots sont définis. ATLAS dispose d'un premier flux de recherche qui nécessite une clé OpenAI.</span></div>
 
@@ -160,7 +160,7 @@ export default function AdminDashboard() {
               <div><b>Veille Vercel</b><span>Recherche automatique hebdomadaire</span><em>Production + CRON_SECRET requis</em></div>
             </div>
           </section>
-          <footer className="admin-footer">NOVEXA · Console administrateur · Aucun programme n'est publié sans validation humaine.</footer>
+          <footer className="admin-footer">NOVEXA · Commandement suprême central NOVEXA · Aucun programme n'est publié sans validation humaine.</footer>
         </div>
       </section>
     </main>
