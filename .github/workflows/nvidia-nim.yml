@@ -1,11 +1,13 @@
-name: NVIDIA NIM checks
+name: NVIDIA NIM and robot multimodal checks
 
 on:
   pull_request:
     paths:
       - "src/lib/nvidia/**"
+      - "src/lib/robots/multimodal/**"
       - "src/app/api/admin/providers/nvidia/**"
       - "tests/nvidia/**"
+      - "tests/robots/**"
       - "database/migrations/**"
       - "vitest.config.ts"
       - "package.json"
@@ -24,12 +26,13 @@ on:
       - "feat/nvidia-policy-enforced-inference"
       - "feat/nvidia-verified-entitlements"
       - "feat/nvidia-model-cost-registry"
+      - "feat/robot-multimodal-layer"
 
 permissions:
   contents: read
 
 jobs:
-  nvidia-nim:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -42,5 +45,5 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: TypeScript typecheck
         run: npm run typecheck
-      - name: NVIDIA NIM unit tests
+      - name: Unit tests
         run: npm test
