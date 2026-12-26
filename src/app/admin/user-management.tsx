@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 type UserRecord = {
   id: string; name: string; email: string; role: string;
-  emailVerified: boolean; status: string; createdAt?: string;
+  emailVerified: boolean; status: string; preferredLanguage: string; timezone?: string | null; createdAt?: string;
 };
 const roleOptions = [
   { value: "learner", label: "Apprenant" },
@@ -66,7 +66,7 @@ export default function UserManagement() {
       </div>
       <div className="user-management">
         <div className="user-management-toolbar">
-          <div><b>Utilisateurs NOVEXA</b><span>Recherche et attribution contrôlée des rôles non-administrateur.</span></div>
+          <div><b>Utilisateurs NOVEXA</b><span>Supervision des comptes, état de vérification, rôle et préférences techniques de profil.</span></div>
           <form className="user-search" onSubmit={submitSearch}>
             <label className="sr-only" htmlFor="user-search">Rechercher un utilisateur</label>
             <input id="user-search" value={search} maxLength={100} onChange={(event) => setSearch(event.target.value)} placeholder="Nom ou e-mail" />
@@ -79,7 +79,7 @@ export default function UserManagement() {
           users.length === 0 ? <p className="user-management-empty">Aucun compte trouvé. La base doit être configurée et contenir des profils.</p> :
           <div className="user-table-wrap">
             <table className="user-table">
-              <thead><tr><th>Utilisateur</th><th>E-mail</th><th>Rôle</th><th>État</th></tr></thead>
+              <thead><tr><th>Utilisateur</th><th>E-mail</th><th>Rôle</th><th>Préférences</th><th>État</th></tr></thead>
               <tbody>{users.map((user) => (
                 <tr key={user.id}>
                   <td><b>{user.name || "Sans nom"}</b><small>{user.email}</small></td>
@@ -89,6 +89,7 @@ export default function UserManagement() {
                     : <select aria-label={"Rôle de " + user.email} value={user.role} disabled={busy} onChange={(event) => updateRole(user, event.target.value)}>
                         {roleOptions.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
                       </select>}</td>
+                  <td><span className="account-status">{user.preferredLanguage.toUpperCase()}</span><small>{user.timezone || "Fuseau non défini"}</small></td>
                   <td><span className="account-status">{user.status}</span></td>
                 </tr>
               ))}</tbody>
