@@ -1,4 +1,4 @@
-import { ROLE_PERMISSIONS, type AccountRole, type Permission } from "./roles";
+import { ROLE_PERMISSIONS, type AccountRole, type Permission } from "./roles.ts";
 
 export type AuthorizationContext = {
   /** True only after NOVEXA has validated the teacher's credentials. */
