@@ -1,4 +1,4 @@
-import type { AccountRole, Permission } from "./roles";
+import { ROLE_PERMISSIONS, type AccountRole, type Permission } from "./roles";
 
 export type AuthorizationContext = {
   /** True only after NOVEXA has validated the teacher's credentials. */
@@ -51,4 +51,3 @@ export function hasPermission(
   return true;
 }
 
-import { ROLE_PERMISSIONS } from "./roles";
