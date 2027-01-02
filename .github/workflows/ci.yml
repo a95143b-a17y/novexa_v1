@@ -2,7 +2,9 @@ name: NOVEXA CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - feat/novexa-profile-security-2027-01
   pull_request:
     branches: [main]
 
@@ -19,8 +21,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Install dependencies
         run: npm install
+      - name: RBAC unit tests
+        run: npm run test:rbac
       - name: Type check
         run: npm run typecheck
       - name: Production build
